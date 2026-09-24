@@ -1,3 +1,5 @@
+🇬🇧 English · [🇩🇪 Deutsch](Automatic-evcc-Mode-Control-DE)
+
 # Automatic evcc Mode Control — Deep Dive
 
 This page walks through everything `evcc_mode_control_enabled` actually does, step by step, with a real worked example. See the README's [Automatic evcc Mode / SoC Control](https://github.com/weskona/ev_assistant#automatic-evcc-mode--soc-control) section for the condensed reference; this page is for understanding *why* a particular mode was chosen on a particular day.

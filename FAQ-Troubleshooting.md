@@ -1,3 +1,5 @@
+🇬🇧 English · [🇩🇪 Deutsch](FAQ-Troubleshooting-DE)
+
 # FAQ / Troubleshooting
 
 Practical questions that tend to come up once [automatic evcc mode control](Automatic-evcc-Mode-Control) is running. For setup issues, see the README's own [Troubleshooting / FAQ](https://github.com/weskona/ev_assistant#troubleshooting--faq) section first — this page is about *behavior*, not setup.

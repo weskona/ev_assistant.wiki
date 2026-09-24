@@ -1,3 +1,5 @@
+🇬🇧 English · [🇩🇪 Deutsch](Home-DE)
+
 # EV Assistant Wiki
 
 This wiki complements the [README](https://github.com/weskona/ev_assistant#readme) with deeper walkthroughs and practical troubleshooting. The README remains the authoritative reference for installation, the full configuration-step table, every sensor/service, and the panel tour — start there if you're setting up the integration for the first time.
