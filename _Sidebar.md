@@ -3,11 +3,19 @@
 🇬🇧 English
 - [Home](Home)
 - [Automatic evcc Mode Control](Automatic-evcc-Mode-Control)
+- [External Charge Detection](External-Charge-Detection-Deep-Dive)
+- [Usage Profile & Recency-Weighting](Usage-Profile-Deep-Dive)
+- [Panel Customization Guide](Panel-Customization-Guide)
+- [Architecture & Contributing](Architecture-and-Contributing)
 - [FAQ / Troubleshooting](FAQ-Troubleshooting)
 
 🇩🇪 Deutsch
 - [Home](Home-DE)
 - [Automatische evcc-Modus-Steuerung](Automatic-evcc-Mode-Control-DE)
+- [Fremdladungserkennung](External-Charge-Detection-Deep-Dive-DE)
+- [Nutzungsprofil & Recency-Weighting](Usage-Profile-Deep-Dive-DE)
+- [Anleitung: Panel anpassen](Panel-Customization-Guide-DE)
+- [Architektur & Mitwirken](Architecture-and-Contributing-DE)
 - [FAQ / Fehlersuche](FAQ-Troubleshooting-DE)
 
 ---
