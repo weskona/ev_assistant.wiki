@@ -37,5 +37,6 @@ Alle Dienste benötigen `config_entry_id`, um bei mehreren konfigurierten Eintr�
 | `delete_maintenance` | `config_entry_id`, `wartung_id` | Entfernt einen Wartungspunkt. **Nicht rückgängig machbar.** |
 | `mark_maintenance_done` | `config_entry_id`, `wartung_id`, `km`*, `datum`* | Markiert den Punkt als erledigt und setzt damit seine Fälligkeitsberechnung zurück. Ohne `km`/`datum` werden der aktuelle Kilometerstand und das heutige Datum verwendet. |
 | `set_panel_layout` | `config_entry_id`, `layout` | Speichert Sichtbarkeit/Reihenfolge der Beta-Panel-Karten — wird vom "Anpassen"-Popup des Panels selbst aufgerufen, nicht für manuelle Nutzung gedacht. |
+| `export_event_log` | `config_entry_id` | Schreibt die letzten ca. 14 Tage des persistenten Ereignisprotokolls (Modus-Wechsel, erkannte/bestätigte/verworfene Ladungen und Fahrten, Repair-Issue-Übergänge) als Text-Datei nach `www/ev_assistant_event_log_<entry_id>.txt` — auch als Download-Button im Analyse-Panel-Tab verfügbar. Gedacht zum Anhängen an einen Bug-Report. |
 
 *optional

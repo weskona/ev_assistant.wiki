@@ -37,5 +37,6 @@ All services require `config_entry_id` to target a specific vehicle when multipl
 | `delete_maintenance` | `config_entry_id`, `wartung_id` | Remove a maintenance item. **Not reversible.** |
 | `mark_maintenance_done` | `config_entry_id`, `wartung_id`, `km`*, `datum`* | Record the item as done, resetting its due-date calculation. Defaults to the current odometer reading and today's date if `km`/`datum` aren't given. |
 | `set_panel_layout` | `config_entry_id`, `layout` | Saves Beta-panel card visibility/order — called by the panel's own "Anpassen" popup, not intended for manual use. |
+| `export_event_log` | `config_entry_id` | Writes the last ~14 days of the persistent event log (mode changes, detected/confirmed/discarded charges and trips, repair-issue transitions) as a plain-text file to `www/ev_assistant_event_log_<entry_id>.txt` — also available as a download button on the Analyse panel tab. Meant for attaching to a bug report. |
 
 *optional
