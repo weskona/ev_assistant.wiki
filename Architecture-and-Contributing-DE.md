@@ -38,13 +38,17 @@ ruff check .
 pytest tests -q
 ```
 
+**End-to-End in einer echten HA-Instanz (kein Auto nötig):**
+- Fremdladung: `ev_assistant.simulate_event` mit `config_entry_id`, `soc_start: 32`, `soc_end: 74` aufrufen. Erwartet eine Benachrichtigung und `binary_sensor ... External Charge Detection Open` schaltet ein. Über das Panel bestätigen.
+- Fahrt: `ev_assistant.simulate_trip` mit `config_entry_id`, `km: 12.5` aufrufen. Über das Panel bestätigen, dann `export_fahrtenbuch` aufrufen und die CSV unter `www/` prüfen.
+
 ## Schritt für Schritt: einen neuen Sensor hinzufügen
 
 1. **Entscheiden, wo die Logik lebt.** Ist es eine echte neue Berechnung, zuerst eine reine Funktion in `engine.py` mit Tests in `tests/test_engine.py` hinzufügen.
 2. **Eine Coordinator-Methode** in `coordinator.py` ergänzen, die die benötigten Entitäten/Zustände sammelt und `engine.py` aufruft. HA-Level-Tests in der passenden `tests/ha/*.py`-Datei (oder einer neuen) ergänzen.
 3. **Die Sensor-Klasse** in `sensor.py` hinzufügen: Unterklasse von `EvAssistantEntity, SensorEntity`, `_attr_translation_key` setzen, `__init__(self, coordinator, entry): super().__init__(coordinator, entry, "euer_key")` und eine `native_value`-Property implementieren (sowie `extra_state_attributes`, falls nötig). Die Instanz in der Liste in `async_setup_entry` registrieren.
 4. **Übersetzungen ergänzen**: denselben `"euer_key": {"name": "..."}`-Eintrag unter `entity.sensor` in `strings.json`, `translations/de.json` UND `translations/en.json` — alle drei, sonst zeigt die Entität nur ihren rohen Key als Namen.
-5. **Dokumentieren**: eine Zeile in der Sensor-Tabelle der README (`README.md` UND `README.de.md`, plus die ausführlichere `custom_components/ev_assistant/README.md`), und ein `CHANGELOG.md`-Eintrag (Root **und** die Kopie unter `custom_components/ev_assistant/CHANGELOG.md` — dieses Projekt hält bewusst zwei synchrone Kopien, da HACS die verschachtelte liest).
+5. **Dokumentieren**: eine Zeile auf der Wiki-Seite [Sensoren & Entitäten](Sensors-and-Entities-DE) (Englisch UND Deutsch), und ein `CHANGELOG.md`-Eintrag (Root **und** die Kopie unter `custom_components/ev_assistant/CHANGELOG.md` — dieses Projekt hält bewusst zwei synchrone Kopien, da HACS die verschachtelte liest).
 6. **`ruff check .` und `pytest tests -q`** vor dem Öffnen des PRs laufen lassen.
 
 ## Deployment-Hinweis (nur für den Maintainer, für einen PR nicht relevant)

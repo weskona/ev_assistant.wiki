@@ -2,56 +2,55 @@
 
 # Automatische evcc-Modus-Steuerung — Tiefer Einblick
 
-Diese Seite geht Schritt für Schritt durch alles, was `evcc_mode_control_enabled` tatsächlich tut, mit einem echten durchgerechneten Beispiel. Die kondensierte Referenz steht im Abschnitt [Automatische evcc-Modus-/SoC-Steuerung](https://github.com/weskona/ev_assistant/blob/main/README.de.md#automatische-evcc-modus-soc-steuerung) der README; diese Seite erklärt, *warum* an einem bestimmten Tag ein bestimmter Modus gewählt wurde.
+Diese Seite ist die vollständige Erklärung dessen, was `evcc_mode_control_enabled` tut, Schritt für Schritt mit durchgerechneten Beispielen — die [Konfiguration](Configuration-DE)-Seite und die Einträge `evcc_mode_control`/`evcc_charge_plan` auf [Sensoren & Entitäten](Sensors-and-Entities-DE) decken nur die Kurzreferenz ab. Diese Seite erklärt, *warum* an einem bestimmten Tag ein bestimmter Modus gewählt wurde.
 
-## Die drei Stufen
+## Die Tages-Basis-Entscheidung
 
 `engine.determine_evcc_mode(available_kwh, min_kwh, target_kwh)` ist ein reiner Vergleich:
 
-- `available_kwh >= target_kwh` → **`pv`** — komfortabler Puffer, reine Solarladung, keine Eile.
-- `min_kwh <= available_kwh < target_kwh` → **`minpv`** — unter dem komfortablen Puffer, lädt jetzt stetig (Mindestleistung + verfügbare Sonne), egal ob Tag oder Nacht.
-- `available_kwh < min_kwh` → **`now`** — deckt nicht einmal den morgigen Bedarf, erzwingt volles Netzladen.
+- `available_kwh >= target_kwh` → **`pv`** — der Akku deckt bereits den Rest von heute plus den typischen Bedarf von morgen, reine Solarladung, keine Eile.
+- `available_kwh < min(min_kwh, target_kwh)` → **`now`** — das ist nicht der Fall, erzwingt volles Netzladen.
 
-`available_kwh` ist einfach aktueller SoC × nutzbare Akkukapazität. Der interessante Teil ist, wie sich `min_kwh`/`target_kwh` zusammensetzen.
+`available_kwh` ist einfach aktueller SoC × nutzbare Akkukapazität.
 
-## Den Puffer aufbauen: `min_kwh` / `target_kwh`
+Das war früher eine dreistufige Entscheidung mit einer eigenen `minpv`-Zwischenstufe, gesteuert über einen rollierenden 1-2-Tage-Puffer (Vergleich gegen morgen UND übermorgen). Ein Produktionsvorfall zeigte, warum das problematisch war: es erzwang vorsorgliches nächtliches Netzladen für einen Fehlbetrag, der ausschließlich gegen die Übermorgen-Prognose bestand, obwohl der Bedarf von morgen selbst schon gedeckt war — und diese zweite Prognose wird ohnehin mit frischeren, genaueren Daten neu bewertet, sobald der Tag wirklich ansteht, wodurch die frühe Reaktion meist verschwendeter Netzstrom war. Das Puffer-Fenster (`EVCC_MODE_TARGET_DAYS`) wurde von 2 auf 1 reduziert, wodurch `min_kwh` und `target_kwh` genau dasselbe Ein-Tages-Fenster abdecken und zusammenfallen — die Entscheidung reduziert sich auf die zweiwertige Wahl oben. `minpv` als Modus, der an evcc geschrieben wird, gibt es weiterhin — nur eben aus anderer Quelle: der Echtzeit-PV-Überschuss-Übersteuerung unten, der wöchentlichen Vollladung, oder einem aktiven [Ladeplan](#ladeplan).
 
-Beide starten aus demselben Wochentags-Nutzungsprofil (ein recency-gewichtetes gleitendes Fenster über die letzten 8 beobachteten Tage je Wochentag, aus dem Live-SoC-Ratchet — siehe den Nutzungsprofil-Abschnitt der README):
+## Den Bedarf aufbauen: `min_kwh` / `target_kwh`
+
+Beide werden aus demselben Wochentags-Nutzungsprofil gebildet (ein recency-gewichtetes gleitendes Fenster über die letzten 8 beobachteten Tage je Wochentag, aus dem Live-SoC-Ratchet — siehe [Sensoren & Entitäten](Sensors-and-Entities-DE)):
 
 ```
-min_raw    = rest_heute + profil[morgen]
-target_raw = rest_heute + profil[morgen] + profil[übermorgen]   # EVCC_MODE_TARGET_DAYS = 2
-min_kwh    = min_raw    * (1 + puffer_pct / 100)
-target_kwh = target_raw * (1 + puffer_pct / 100)
+roh        = rest_heute + profil[morgen]
+min_kwh    = roh * (1 + puffer_pct / 100)
+target_kwh = roh * (1 + puffer_pct / 100)   # identisch zu min_kwh, siehe oben
 ```
 
 `rest_heute` ist der heutige Rest-Eigenbedarf — der Wochentags-Schnitt, proportional zum bereits vergangenen Tagesanteil heruntergerechnet (`remaining_today_kwh()`), minus dem heute schon Verbrauchten, minus dem heute noch prognostizierten PV-Überschuss (`pv_forecast_today_remaining_entity`, netto nach dem Rest-Eigenbedarf des Hauses, falls `home_consumption_entity` konfiguriert ist).
 
-Der 2-Tage-Vorlauf in `target_kwh` existiert genau dafür, dass ein bekannter, verbrauchsstarker Tag *nach* morgen einen ganzen Tag sanftes `minpv`-Laden als Vorwarnung bekommt, statt erst als akutes `now` entdeckt zu werden, sobald er „morgen" ist und ein sanftes Laden schon zu spät wäre.
-
 ### Die PV-Überschuss-Anrechnung
 
-Das ist der Teil, der uns in der Produktion überrascht hat: die heutige PV-Prognose gleicht nicht nur den *heutigen* Bedarf aus — jeder Überschuss darüber hinaus reduziert zusätzlich `min_kwh`/`target_kwh`, weil dieser Überschuss (sobald er durch eine normale `pv`-Ladung tatsächlich eingefangen wird) auch den Akkustand für morgen anhebt.
+Das ist der Teil, der uns in der Produktion überrascht hat, damals als das Puffer-Fenster noch 2 Tage war: die heutige PV-Prognose gleicht nicht nur den *heutigen* Bedarf aus — jeder Überschuss darüber hinaus reduziert zusätzlich den Bedarf von morgen, weil dieser Überschuss (sobald er durch eine normale `pv`-Ladung tatsächlich eingefangen wird) auch den Akkustand für morgen anhebt. Der Mechanismus selbst ist durch die Puffer-Fenster-Reduzierung unverändert — er rechnet jetzt nur noch enger gefasst, ausschließlich gegen morgen an:
 
 ```
 pv_ueberschuss_nach_heute = max(0, pv_fuer_auto - rest_heute_roh)
-min_raw    = max(0, (rest_heute + profil[morgen])                            - pv_ueberschuss_nach_heute)
-target_raw = max(0, (rest_heute + profil[morgen] + profil[übermorgen])       - pv_ueberschuss_nach_heute)
+roh = max(0, (rest_heute + profil[morgen]) - pv_ueberschuss_nach_heute)
 ```
 
-Ohne das könnte ein einzelner ungewöhnlich verbrauchsstarker Tag im Puffer-Fenster schon Stunden im Voraus nächtliches Netzladen erzwingen — selbst an einem Tag mit reichlich noch kommender Sonne, die das allein gedeckt hätte.
-
-**Durchgerechnetes Beispiel (der Vorfall, der zu diesem Fix führte):** Donnerstag, 06:00 Uhr, `available_kwh = 21,5`, Puffer 30 %. Wochentags-Profil: Freitag (morgen) 9,75 kWh, Samstag (übermorgen) 16,5 kWh — ein großer Wochenendausflugs-Tag. Der heutige Eigenbedarf ist durch die heutige Prognose schon komplett gedeckt, und es bleiben noch `32,5 kWh` PV für heute übrig.
+**Der Vorfall, der das motivierte (24.09.2026, Puffer-Fenster damals noch 2 Tage):** Donnerstag, 06:00 Uhr, `available_kwh = 21,5`, Puffer 30 %. Wochentags-Profil: Freitag (morgen) 9,75 kWh, Samstag (übermorgen) 16,5 kWh — ein großer Wochenendausflugs-Tag. Der heutige Eigenbedarf war durch die heutige Prognose schon komplett gedeckt, und es blieben noch `32,5 kWh` PV für heute übrig.
 
 Ohne die Anrechnung: `target_raw = 9,75 + 16,5 = 26,25` → `target_kwh = 34,1`. `available_kwh (21,5) < target_kwh (34,1)` → **`minpv`**, lädt um 6 Uhr aus dem Netz, obwohl es ein sonniger Tag ist.
 
 Mit der Anrechnung: der übrige Überschuss `28,8 kWh` (32,5 minus dem kleinen heutigen Restbedarf) deckt das komplette `26,25 kWh`-Fenster locker ab → `target_raw = 0` → **`pv`**. Das Auto wartet wie intuitiv erwartet auf Sonne.
 
+**Der zweite Vorfall, später am selben Tag, der zur Reduzierung des Puffers auf 1 Tag führte:** selbst mit behobener Anrechnung lud das Auto an einem anderen Abend trotzdem wieder aus dem Netz durch — diesmal weil die Prognose knapp nicht reichte (32,5 kWh prognostiziert gegen ein 34,12-kWh-Zwei-Tage-Ziel), obwohl der Bedarf von morgen selbst (12,68 kWh) für sich genommen bereits komfortabel gedeckt war. Der Fehlbetrag bestand rein gegen die Übermorgen-Schätzung. Da dieser Tag eine frischere, genauere Prognose bekommt, sobald er wirklich ansteht, tauschte das vorsorgliche Laden einen ganzen Tag zu früh eine kleine, noch unsichere Lücke gegen echten, sofortigen Netzverbrauch — kein guter Tausch. Daher die oben beschriebene Reduzierung des Puffer-Fensters.
+
+**Ein aktuelles, einfaches Beispiel:** Nutzungsprofil sagt 8 kWh/Tag, Puffer 20 %, 45 kWh nutzbar, 40 % SoC (18 kWh) verfügbar. Benötigt = 8 × 1,2 = 9,6 kWh → 18 kWh decken das bereits, evcc bekommt also `pv`.
+
 Das Attribut `pv_ueberschuss_puffer_kwh` am `evcc_mode_control`-Sensor zeigt genau, wie viel Überschuss so angerechnet wurde — damit lässt sich dieser Mechanismus an jedem Morgen live nachvollziehen.
 
 ## Die Echtzeit-Ebene: kleinen Überschuss einfangen
 
-Die Stufen oben werden etwa minütlich neu berechnet — bewusst träge, Tages-Ebene. Darüber liegt eine schnellere Ebene, die auf den AKTUELLEN PV-Überschuss reagiert (Site-PV minus Netzeinspeisung) und `pv` in Echtzeit auf `minpv` hochstufen kann (niemals umgekehrt):
+Die Tages-Basis-Entscheidung oben wird etwa minütlich neu berechnet — bewusst träge, Tages-Ebene. Darüber liegt eine schnellere Ebene, die auf den AKTUELLEN PV-Überschuss reagiert (Site-PV minus Netzeinspeisung) und `pv` in Echtzeit auf `minpv` hochstufen kann (niemals umgekehrt):
 
 - Überschuss unter `wallbox_min_power_w` (Standard 1380 W = 6 A × 230 V), aber noch positiv → im reinen `pv`-Modus würde die Wallbox gar nichts ziehen (ein Ladegerät kann nicht unterhalb seines Mindeststroms modulieren), der Überschuss ginge also einfach in die Einspeisung. Die Übersteuerung hebt auf `minpv` an, damit er genutzt wird, ergänzt um einen kleinen Netz-Zuschuss bis zur Mindestleistung.
 - Eine 100-W-Hysterese verhindert Flattern, sobald `minpv` aktiv ist: Rücksprung auf `pv` erst, wenn der Überschuss die Schwelle um diese Marge übersteigt.
@@ -64,11 +63,19 @@ Mit überwiegendem Netz-Zuschuss einen kleinen Sonnen-Tropfen einzufangen, ist n
 mischpreis = (überschuss_w × einspeiseverg. + netzanteil_w × netzpreis) / wallbox_min_power_w
 ```
 
-Die passende Preis-Obergrenze für den konfigurierten Anteil wird **bei jedem Zyklus frisch** aus evccs eigenen Live-Tarifen (`tariffFeedIn`/`tariffGrid`) berechnet, nicht als fester Wert gespeichert — bleibt also automatisch korrekt, wenn sich der Tarif ändert. Ein sinnvoller Startwert ist 50 % (genau die Mitte zwischen Einspeisevergütung und Netzpreis): `obergrenze = (einspeiseverg. + netzpreis) / 2`. Der Analyse-Tab im Panel zeigt das live als Karte „Wirtschaftlichkeit Netz-Zuschuss".
+Die passende Preis-Obergrenze für den konfigurierten Anteil wird **bei jedem Zyklus frisch** aus evccs eigenen Live-Tarifen (`tariffFeedIn`/`tariffGrid`) berechnet, nicht als fester Wert gespeichert — bleibt also automatisch korrekt, wenn sich der Tarif ändert. Ein sinnvoller Startwert ist 50 % (genau die Mitte zwischen Einspeisevergütung und Netzpreis): `obergrenze = (einspeiseverg. + netzpreis) / 2`. Der Analyse-Tab im Panel zeigt das live als Karte „Wirtschaftlichkeit Netz-Zuschuss" (siehe [Panel-Rundgang](Panel-Tour-DE)).
 
 ## Speicher-Priorität (separater Mechanismus)
 
 `evcc_battery_priority_enabled` hat nichts mit der Modus-Entscheidung oben zu tun — es geht um evccs eigene `prioritySoc`-Einstellung (wie viel PV-Überschuss der Heimspeicher bekommt, bevor das Fahrzeug etwas abbekommt). Eine fest auf 100 % stehende `prioritySoc` bedeutet, dass der Speicher an jedem PV-Überschuss-Tag immer zuerst komplett volllädt; fährt das Fahrzeug genau dann los, bekommt es praktisch keine Solarladung ab. Aktiviert, senkt ev_assistant `prioritySoc`, während das Fahrzeug angesteckt ist (gibt ihm Vorrang vor dem Speicher), und stellt die eigene Einstellung wieder her, sobald es abgesteckt wird. Das betrifft nur, wie *Lade*-Überschuss verteilt wird — kein Einfluss auf das *Entlade*-Verhalten des Speichers.
+
+## Ladeplan
+
+Eine separate, nach Bedarf nutzbare Ergänzung zu allem oben: setzt evccs eigenen Ladeplan (Zielzeit-Laden) über den Service `set_evcc_charge_plan` (`config_entry_id`, `target_soc`, `target_time` als Unix-Zeitstempel) oder die Panel-Karte „Ladeplan" — „das Auto soll morgen früh um 7 Uhr bei 80 % sein." evcc entscheidet danach selbst, WANN (tarif-/PV-optimiert) geladen wird, um diese Deadline zu erreichen — derselbe Mechanismus wie evccs eigener Ladeplan in der Oberfläche. Braucht nur einen konfigurierten `evcc_host`, keine aktivierte `evcc_mode_control_enabled`.
+
+Das löst einen Fall, den die Tages-Basis-Entscheidung oben nicht abdeckt: eine harte Deadline. Die `pv`/`now`-Entscheidung schaut nur auf den typischen Bedarf von morgen, nie auf eine konkrete Uhrzeit.
+
+**Solange ein Plan aktiv ist** (der Sensor `evcc_charge_plan` hat einen Zustand), tritt die automatische Modus-/SoC-Steuerung oben komplett zurück und schreibt nichts — unabhängig davon, ob der Plan über ev_assistant oder direkt in evccs eigener Oberfläche gesetzt wurde, damit sich die beiden Mechanismen nie um den Ladepunkt streiten. Sie greift automatisch wieder, sobald der Plan gelöscht wird (Service `clear_evcc_charge_plan`, oder der Panel-Button „Plan löschen"), oder sobald evccs eigener Plan von selbst abläuft.
 
 ## Alles, was den profilbasierten Modus übersteuern kann
 
@@ -78,6 +85,25 @@ In ungefährer Prioritätsreihenfolge:
 2. **Wöchentliches Balancing** (`weekly_full_charge_enabled`, fällig) — erzwingt `minpv` / Ziel 100 %.
 3. **Manueller Modus oder Schreib-Pause** (`set_evcc_manual_mode`, `set_evcc_mode_control_pause`) — das Panel zeigt weiterhin die berechnete Empfehlung, es wird aber nichts an evcc geschrieben, bis das aufgehoben wird.
 4. **Aktiver Ladeplan** (`set_evcc_charge_plan`) — die automatische Steuerung tritt komplett zurück; evccs eigene Tarif-/PV-optimierte Planung übernimmt.
-5. Die dreistufige Entscheidung + PV-Überschuss-Anrechnung (oben).
+5. Die `pv`/`now`-Tages-Basis-Entscheidung + PV-Überschuss-Anrechnung (oben).
 6. Die Echtzeit-Übersteuerung + wirtschaftliche Kappung (oben), immer nur `pv` → `minpv`.
 7. Die Überschuss-Zielanhebung (`target_soc` → 100 %, solange echter Überschuss anliegt und der Modus schon `pv` ist).
+
+## Beispiel: Benachrichtigung bei erzwungenem Netzladen
+
+Wenn du auf Solar setzt und diese Funktion aktiviert hast, feuert diese Automatisierung, sobald der berechnete Modus ganz auf `now` fällt — das Nutzungsprofil hat entschieden, dass der aktuelle Akkustand plus erwartete Sonne morgen nicht reicht, also wird Netzladen erzwungen. Die genaue `entity_id` unten hängt vom Gerätenamen deines Fahrzeugs ab.
+
+```yaml
+automation:
+  - alias: "EV Assistant: erzwungenes Netzladen"
+    trigger:
+      - platform: state
+        entity_id: sensor.dein_fahrzeug_evcc_mode_control
+        to: "now"
+    action:
+      - service: notify.notify
+        data:
+          title: "E-Auto-Ladung aus dem Netz erzwungen"
+          message: >
+            evcc-Modus auf "now" gewechselt — {{ state_attr('sensor.dein_fahrzeug_evcc_mode_control', 'rest_heute_kwh') }} kWh heute noch benötigt, nicht genug Solar/Speicher, um das zu decken.
+```

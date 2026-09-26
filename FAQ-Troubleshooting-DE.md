@@ -2,7 +2,27 @@
 
 # FAQ / Fehlersuche
 
-Praktische Fragen, die aufkommen, sobald die [automatische evcc-Modus-Steuerung](Automatic-evcc-Mode-Control-DE) läuft. Für Einrichtungsprobleme zuerst den [Troubleshooting/FAQ-Abschnitt](https://github.com/weskona/ev_assistant/blob/main/README.de.md#fehlersuche--faq) der README prüfen — diese Seite behandelt *Verhalten*, nicht die Einrichtung.
+Erst Einrichtungsprobleme und allgemeine Fehlersuche, dann praktische Verhaltensfragen, die aufkommen, sobald die [automatische evcc-Modus-Steuerung](Automatic-evcc-Mode-Control-DE) läuft.
+
+Debug-Logging aktivieren für mehr Detail, als Panel/Sensoren zeigen:
+
+```yaml
+logger:
+  logs:
+    custom_components.ev_assistant: debug
+```
+
+## Einrichtung & Allgemeines
+
+**Jeder SoC-Anstieg wird als Fremdladung erkannt, sogar beim Laden zuhause.** Die Wallbox-Ladeleistungs-Entität (siehe [Konfiguration](Configuration-DE), Schritt 3) fehlt oder meldet nicht korrekt — ohne sie kann EV Assistant Heimladen nicht von Fremdladung unterscheiden.
+
+**Der Nutzungsprofil-Tab / Sensor `usage_profile` bleibt `unknown` oder leer.** Braucht mindestens 7 Tage Fahrtenbuch-Historie, bevor irgendetwas angezeigt wird, damit jeder Wochentag mindestens einmal beobachtet wurde — siehe [Sensoren & Entitäten](Sensors-and-Entities-DE). Weiter Fahrten bestätigen (oder manuell erfassen), und es füllt sich von selbst.
+
+**`evcc_mode_control` setzt den Lademodus, aber nicht Min-/Ziel-SoC, oder ein Repair-Issue `evcc_soc_scope_failed` erscheint.** evcc konnte nicht auf seinen SoC-Scope geprüft werden (Ladepunkt- vs. Fahrzeug-Ebene — variiert je evcc-Version, und beide können sogar voneinander abweichen, siehe [Automatische evcc-Modus-Steuerung](Automatic-evcc-Mode-Control-DE)). Der Modus wird trotzdem weiter gesetzt; nur das betroffene SoC-Limit wird bis zur nächsten erfolgreichen Prüfung übersprungen.
+
+**Alle Energie-Schätzungen wirken um einen konstanten Faktor daneben.** Die in [Konfiguration](Configuration-DE) Schritt 1 eingetragene nutzbare Akkukapazität prüfen — es ist die *netto* nutzbare kWh, die das Auto tatsächlich laden/entladen kann, nicht die größere Brutto-/Werksangabe mancher Hersteller. Jede SoC-basierte kWh-Schätzung in der Integration skaliert direkt mit dieser einen Zahl.
+
+## Verhalten der automatischen evcc-Modus-Steuerung
 
 ### „Warum lädt mein Auto gerade?"
 
@@ -14,7 +34,7 @@ Zustand und Attribute des `evcc_mode_control`-Sensors prüfen:
 
 ### „Es hat nachts aus dem Netz geladen, obwohl für heute reichlich PV vorhergesagt war"
 
-Das war ein echter Produktionsvorfall, behoben in 0.98.6 — siehe den Abschnitt [PV-Überschuss-Anrechnung](Automatic-evcc-Mode-Control-DE#die-pv-überschuss-anrechnung). Sicherstellen, dass `pv_forecast_today_remaining_entity` tatsächlich konfiguriert ist; ohne sie kann die heutige PV nichts ausgleichen, und der Puffer stammt nur aus historischen Schnitten. Ist sie konfiguriert, `pv_ueberschuss_puffer_kwh` am `evcc_mode_control`-Sensor prüfen — es zeigt genau, wie viel Überschuss an diesem Morgen angerechnet wurde.
+Das waren tatsächlich zwei Produktionsvorfälle hintereinander — die ganze Geschichte steht im Abschnitt [PV-Überschuss-Anrechnung](Automatic-evcc-Mode-Control-DE#die-pv-überschuss-anrechnung). Sicherstellen, dass `pv_forecast_today_remaining_entity` tatsächlich konfiguriert ist; ohne sie kann die heutige PV nichts ausgleichen, und der Puffer stammt nur aus historischen Schnitten. Ist sie konfiguriert, `pv_ueberschuss_puffer_kwh` am `evcc_mode_control`-Sensor prüfen — es zeigt genau, wie viel Überschuss an diesem Morgen angerechnet wurde.
 
 ### „Der Mischpreis wirkt hoch, obwohl das Auto aus PV lädt"
 

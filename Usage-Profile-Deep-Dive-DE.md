@@ -2,7 +2,7 @@
 
 # Nutzungsprofil & Recency-Weighting — Tiefer Einblick
 
-Wie ev_assistant den typischen Tagesbedarf des Fahrzeugs (und optional des Hauses) lernt, und warum er sich jetzt innerhalb von Wochen statt Jahren anpasst. Die Sensor-Referenz steht im [Nutzungsprofil](https://github.com/weskona/ev_assistant/blob/main/README.de.md#nutzungsprofil)-Abschnitt der README; diese Seite erklärt das Modell dahinter.
+Wie ev_assistant den typischen Tagesbedarf des Fahrzeugs (und optional des Hauses) lernt, und warum er sich jetzt innerhalb von Wochen statt Jahren anpasst. Die Sensor-Referenz steht auf [Sensoren & Entitäten](Sensors-and-Entities-DE#nutzungsprofil); diese Seite erklärt das Modell dahinter.
 
 ## Zwei Quellen, ein Zweck
 

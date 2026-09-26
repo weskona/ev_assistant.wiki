@@ -2,7 +2,27 @@
 
 # FAQ / Troubleshooting
 
-Practical questions that tend to come up once [automatic evcc mode control](Automatic-evcc-Mode-Control) is running. For setup issues, see the README's own [Troubleshooting / FAQ](https://github.com/weskona/ev_assistant#troubleshooting--faq) section first — this page is about *behavior*, not setup.
+Setup issues and general troubleshooting first, then practical behavior questions that tend to come up once [automatic evcc mode control](Automatic-evcc-Mode-Control) is running.
+
+Enable debug logging for more detail than the panel/sensors show:
+
+```yaml
+logger:
+  logs:
+    custom_components.ev_assistant: debug
+```
+
+## Setup & general
+
+**Every SoC increase gets detected as an external charge, even when charging at home.** The wallbox charge-power entity (see [Configuration](Configuration), step 3) is missing or not reporting correctly — without it, EV Assistant has no way to tell home charging from external charging.
+
+**The Usage Profile tab / `usage_profile` sensor stays `unknown` or empty.** It needs at least 7 days of trip-log history before it shows anything, so every weekday has been observed at least once — see [Sensors & Entities](Sensors-and-Entities). Keep confirming (or manually logging) trips and it fills in on its own.
+
+**`evcc_mode_control` sets the charge mode but not min-/target-SoC, or an `evcc_soc_scope_failed` repair issue appears.** evcc couldn't be probed for its SoC scope (loadpoint-level vs. vehicle-level — this varies by evcc version, and the two can even differ from each other, see [Automatic evcc Mode Control](Automatic-evcc-Mode-Control)). The mode keeps getting set regardless; only the affected SoC limit is skipped until the next successful probe.
+
+**All the energy estimates look off by a consistent factor.** Double-check the usable battery capacity entered in [Configuration](Configuration) step 1 — it's the *net* usable kWh your car can actually charge to/from, not the larger gross/factory figure some manufacturers advertise. Every SoC-based kWh estimate in the integration scales directly off this one number.
+
+## Automatic evcc mode control behavior
 
 ### "Why is my car charging right now?"
 
@@ -14,7 +34,7 @@ Check the `evcc_mode_control` sensor's state and attributes:
 
 ### "It charged from the grid overnight even though there was plenty of solar forecast for today"
 
-This was a real production incident, fixed in 0.98.6 — see the [PV-surplus carryover](Automatic-evcc-Mode-Control#the-pv-surplus-carryover) section. Make sure `pv_forecast_today_remaining_entity` is actually configured; without it, today's own PV can't offset anything and the buffer is computed from historical averages alone. If it *is* configured, check `pv_ueberschuss_puffer_kwh` on the `evcc_mode_control` sensor — it shows exactly how much surplus was credited that morning.
+This was a real production incident (actually two, back to back) — see the [PV-surplus carryover](Automatic-evcc-Mode-Control#the-pv-surplus-carryover) section for the full story. Make sure `pv_forecast_today_remaining_entity` is actually configured; without it, today's own PV can't offset anything and the buffer is computed from historical averages alone. If it *is* configured, check `pv_ueberschuss_puffer_kwh` on the `evcc_mode_control` sensor — it shows exactly how much surplus was credited that morning.
 
 ### "The blended price / mischpreis looks high even though the car is charging from PV"
 

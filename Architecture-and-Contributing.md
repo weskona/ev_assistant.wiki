@@ -38,13 +38,17 @@ ruff check .
 pytest tests -q
 ```
 
+**End-to-end in a real HA instance (no car needed):**
+- External charge: call `ev_assistant.simulate_event` with `config_entry_id`, `soc_start: 32`, `soc_end: 74`. Expect a notification and `binary_sensor ... External Charge Detection Open` to turn on. Confirm via the panel.
+- Trip: call `ev_assistant.simulate_trip` with `config_entry_id`, `km: 12.5`. Confirm via the panel, then call `export_fahrtenbuch` and verify the CSV in `www/`.
+
 ## Walkthrough: adding a new sensor
 
 1. **Decide where the logic lives.** If it's a genuinely new calculation, add a pure function to `engine.py` with tests in `tests/test_engine.py` first.
 2. **Add a coordinator method** in `coordinator.py` that gathers whatever entities/state it needs and calls into `engine.py`. Add HA-level tests in the relevant `tests/ha/*.py` file (or a new one).
 3. **Add the sensor class** in `sensor.py`: subclass `EvAssistantEntity, SensorEntity`, set `_attr_translation_key`, implement `__init__(self, coordinator, entry): super().__init__(coordinator, entry, "your_key")` and a `native_value` property (and `extra_state_attributes` if it needs any). Register the instance in `async_setup_entry`'s list.
 4. **Add translations**: the same `"your_key": {"name": "..."}` entry under `entity.sensor` in `strings.json`, `translations/de.json`, and `translations/en.json` — all three, or the entity falls back to its raw key as a name.
-5. **Document it**: a row in the README's sensor table (both `README.md` and `README.de.md`, plus the more detailed `custom_components/ev_assistant/README.md`), and a `CHANGELOG.md` entry (root **and** the copy under `custom_components/ev_assistant/CHANGELOG.md` — this project deliberately keeps two copies in sync, since HACS reads the nested one).
+5. **Document it**: a row in the [Sensors & Entities](Sensors-and-Entities) wiki page (both English and German), and a `CHANGELOG.md` entry (root **and** the copy under `custom_components/ev_assistant/CHANGELOG.md` — this project deliberately keeps two copies in sync, since HACS reads the nested one).
 6. **Run `ruff check .` and `pytest tests -q`** before opening the PR.
 
 ## Deployment note (maintainer-specific, not needed for a PR)

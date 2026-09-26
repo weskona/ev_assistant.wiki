@@ -2,21 +2,33 @@
 
 🇬🇧 English
 - [Home](Home)
-- [Automatic evcc Mode Control](Automatic-evcc-Mode-Control)
-- [External Charge Detection](External-Charge-Detection-Deep-Dive)
-- [Usage Profile & Recency-Weighting](Usage-Profile-Deep-Dive)
-- [Panel Customization Guide](Panel-Customization-Guide)
-- [Architecture & Contributing](Architecture-and-Contributing)
-- [FAQ / Troubleshooting](FAQ-Troubleshooting)
+- **Reference**
+  - [Configuration](Configuration)
+  - [Sensors & Entities](Sensors-and-Entities)
+  - [Services](Services)
+  - [Panel Tour](Panel-Tour)
+- **Deep dives**
+  - [Automatic evcc Mode Control](Automatic-evcc-Mode-Control)
+  - [External Charge Detection](External-Charge-Detection-Deep-Dive)
+  - [Usage Profile & Recency-Weighting](Usage-Profile-Deep-Dive)
+  - [Panel Customization Guide](Panel-Customization-Guide)
+  - [Architecture & Contributing](Architecture-and-Contributing)
+  - [FAQ / Troubleshooting](FAQ-Troubleshooting)
 
 🇩🇪 Deutsch
 - [Home](Home-DE)
-- [Automatische evcc-Modus-Steuerung](Automatic-evcc-Mode-Control-DE)
-- [Fremdladungserkennung](External-Charge-Detection-Deep-Dive-DE)
-- [Nutzungsprofil & Recency-Weighting](Usage-Profile-Deep-Dive-DE)
-- [Anleitung: Panel anpassen](Panel-Customization-Guide-DE)
-- [Architektur & Mitwirken](Architecture-and-Contributing-DE)
-- [FAQ / Fehlersuche](FAQ-Troubleshooting-DE)
+- **Referenz**
+  - [Konfiguration](Configuration-DE)
+  - [Sensoren & Entitäten](Sensors-and-Entities-DE)
+  - [Dienste](Services-DE)
+  - [Panel-Rundgang](Panel-Tour-DE)
+- **Tiefere Einblicke**
+  - [Automatische evcc-Modus-Steuerung](Automatic-evcc-Mode-Control-DE)
+  - [Fremdladungserkennung](External-Charge-Detection-Deep-Dive-DE)
+  - [Nutzungsprofil & Recency-Weighting](Usage-Profile-Deep-Dive-DE)
+  - [Anleitung: Panel anpassen](Panel-Customization-Guide-DE)
+  - [Architektur & Mitwirken](Architecture-and-Contributing-DE)
+  - [FAQ / Fehlersuche](FAQ-Troubleshooting-DE)
 
 ---
 [README](https://github.com/weskona/ev_assistant#readme) · [CHANGELOG](https://github.com/weskona/ev_assistant/blob/main/CHANGELOG.md)

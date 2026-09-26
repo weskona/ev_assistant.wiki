@@ -2,16 +2,23 @@
 
 # EV Assistant Wiki
 
-Dieses Wiki ergänzt die [README](https://github.com/weskona/ev_assistant#readme) um tiefere Erklärungen und praktische Fehlersuche. Die README bleibt die maßgebliche Referenz für Installation, die komplette Konfigurations-Schritt-Tabelle, alle Sensoren/Services und die Panel-Tour — dort startet ihr am besten bei der Ersteinrichtung.
+Die vollständige Dokumentation für EV Assistant lebt hier. Die [README](https://github.com/weskona/ev_assistant/blob/main/README.de.md#readme) bleibt bewusst schlank — Funktionen, Installation, und ein kurzer Verweis auf diese Seiten. Am besten mit **Konfiguration** starten, wenn ihr die Integration zum ersten Mal einrichtet.
 
-## Seiten
+## Referenz
 
-- **[Automatische evcc-Modus-Steuerung — Tiefer Einblick](Automatic-evcc-Mode-Control-DE)** — wie die dreistufige `pv`/`minpv`/`now`-Entscheidung, der Tages-Puffer, die PV-Überschuss-Anrechnung, die Echtzeit-Übersteuerung samt wirtschaftlicher Kappung und die Speicher-Priorität zusammenspielen, mit einem vollständig durchgerechneten Beispiel.
-- **[Fremdladungserkennung — Tiefer Einblick](External-Charge-Detection-Deep-Dive-DE)** — die exakte Zustandsmaschine hinter `ChargeDetector`: Sitzung starten/beenden, der Rekuperations-Schutz, das Zusammenführen fälschlich aufgeteilter Sitzungen und die Plausibilitätsprüfungen.
-- **[Nutzungsprofil & Recency-Weighting — Tiefer Einblick](Usage-Profile-Deep-Dive-DE)** — Live-SoC-Ratchet vs. Fahrtenbuch, das gleitende 8-Tage-Fenster-Modell, Urlaubs-Ausschluss und die Migration bestehender Installationen.
+- **[Konfiguration](Configuration-DE)** — der komplette 9-Schritte-Einrichtungs-Flow, jede Option erklärt.
+- **[Sensoren & Entitäten](Sensors-and-Entities-DE)** — jeder Sensor/Binärsensor dieser Integration, mit allen Attributen.
+- **[Dienste](Services-DE)** — jeder Service-Aufruf, mit Parametern.
+- **[Panel-Rundgang](Panel-Tour-DE)** — ein Tab-für-Tab-Rundgang durch das Seitenleisten-Panel/Dashboard.
+
+## Tiefere Einblicke
+
+- **[Automatische evcc-Modus-Steuerung](Automatic-evcc-Mode-Control-DE)** — wie die `pv`/`now`-Tages-Basis-Entscheidung, die PV-Überschuss-Anrechnung, die Echtzeit-Übersteuerung samt wirtschaftlicher Kappung, die Speicher-Priorität und der Ladeplan zusammenspielen, mit durchgerechneten Beispielen.
+- **[Fremdladungserkennung](External-Charge-Detection-Deep-Dive-DE)** — die exakte Zustandsmaschine hinter `ChargeDetector`: Sitzung starten/beenden, der Rekuperations-Schutz, das Zusammenführen fälschlich aufgeteilter Sitzungen und die Plausibilitätsprüfungen.
+- **[Nutzungsprofil & Recency-Weighting](Usage-Profile-Deep-Dive-DE)** — Live-SoC-Ratchet vs. Fahrtenbuch, das gleitende 8-Tage-Fenster-Modell, Urlaubs-Ausschluss und die Migration bestehender Installationen.
 - **[Anleitung: Panel anpassen](Panel-Customization-Guide-DE)** — eine praktische Anleitung zur Karten-Auswahl, Drag & Drop und Größenänderung im Beta-Panel.
 - **[Architektur & Mitwirken](Architecture-and-Contributing-DE)** — die Modul-Struktur, warum die Trennung engine/coordinator wichtig ist, und eine Schritt-für-Schritt-Anleitung zum Hinzufügen eines neuen Sensors.
-- **[FAQ / Fehlersuche](FAQ-Troubleshooting-DE)** — Antworten auf die Fragen, die am häufigsten aufkommen, sobald die automatische evcc-Steuerung läuft, z.B. „warum lädt das Auto gerade", „warum wurde nachts aus dem Netz geladen statt auf PV zu warten", „evcc zeigt `smart` statt `pv` an, ist das ein Bug".
+- **[FAQ / Fehlersuche](FAQ-Troubleshooting-DE)** — Einrichtungsprobleme sowie Verhaltensfragen, die aufkommen, sobald die automatische evcc-Steuerung läuft, z.B. „warum lädt das Auto gerade", „warum wurde nachts aus dem Netz geladen statt auf PV zu warten", „evcc zeigt `smart` statt `pv` an, ist das ein Bug".
 
 ## Weitere Ressourcen
 

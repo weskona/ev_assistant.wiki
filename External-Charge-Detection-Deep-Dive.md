@@ -2,7 +2,7 @@
 
 # External Charge Detection — Deep Dive
 
-How `ChargeDetector` (engine.py) turns a raw stream of SoC readings into confirmed external-charge sessions, purely from telemetry — no GPS, no charger list. See the README's [How External Charge Detection Works](https://github.com/weskona/ev_assistant#how-external-charge-detection-works) for the condensed version; this page walks through the exact state machine and its edge cases.
+The principle in one sentence: **if the battery SoC rises while the home-charging signal is off, the car must be charging elsewhere.** No GPS, no manufacturer API, no list of charging stations needed. This page walks through exactly how `ChargeDetector` (engine.py) turns a raw stream of SoC readings into confirmed external-charge sessions from that one idea, including its edge cases.
 
 ## The core parameters
 

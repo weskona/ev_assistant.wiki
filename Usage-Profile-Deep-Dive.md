@@ -4,7 +4,7 @@
 
 # Usage Profile & Recency-Weighting — Deep Dive
 
-How ev_assistant learns your vehicle's (and optionally your house's) typical daily energy need, and why it now adapts within weeks instead of years. See the README's [Usage profile](https://github.com/weskona/ev_assistant#usage-profile) section for the sensor reference; this page explains the model behind it.
+How ev_assistant learns your vehicle's (and optionally your house's) typical daily energy need, and why it now adapts within weeks instead of years. See [Sensors & Entities](Sensors-and-Entities#usage-profile) for the sensor reference; this page explains the model behind it.
 
 ## Two different sources, one purpose
 

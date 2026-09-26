@@ -2,11 +2,11 @@
 
 # Anleitung: Panel anpassen
 
-Eine praktische Anleitung zur Karten-Anpassung im Beta-Übersicht-Tab — die Ein-Absatz-Zusammenfassung steht im README-Abschnitt [Tab „Übersicht (Beta)"](https://github.com/weskona/ev_assistant/blob/main/README.de.md#panel--dashboard).
+Eine praktische Anleitung zur Karten-Anpassung im Beta-Übersicht-Tab — die Ein-Absatz-Zusammenfassung steht im [Panel-Rundgang](Panel-Tour-DE) im Abschnitt zum Tab „Übersicht (Beta)".
 
 ## Öffnen
 
-Im Tab **Übersicht (Beta)** auf den Zahnrad-Button **„Anpassen"** neben der Pillenreihe oben klicken. Das öffnet ein Popup mit jeder verfügbaren Karte für den aktuellen [Lademodus](https://github.com/weskona/ev_assistant/blob/main/README.de.md#lademodus) (Nur zuhause / Gemischt / Nur auswärts) — welche Karten verfügbar sind, passt sich genauso an wie der Tab selbst (z.B. keine Wallbox-Karte im Modus „Nur auswärts").
+Im Tab **Übersicht (Beta)** auf den Zahnrad-Button **„Anpassen"** neben der Pillenreihe oben klicken. Das öffnet ein Popup mit jeder verfügbaren Karte für den aktuellen [Lademodus](Configuration-DE#lademodus) (Nur zuhause / Gemischt / Nur auswärts) — welche Karten verfügbar sind, passt sich genauso an wie der Tab selbst (z.B. keine Wallbox-Karte im Modus „Nur auswärts").
 
 ## Was sich ändern lässt
 

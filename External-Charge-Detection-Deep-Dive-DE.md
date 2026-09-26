@@ -2,7 +2,7 @@
 
 # Fremdladungserkennung — Tiefer Einblick
 
-Wie `ChargeDetector` (engine.py) einen rohen Strom von SoC-Messwerten in bestätigte Fremdladungs-Sessions verwandelt, rein aus Telemetrie — kein GPS, keine Ladesäulenliste. Die kondensierte Version steht im README-Abschnitt [How External Charge Detection Works](https://github.com/weskona/ev_assistant#how-external-charge-detection-works); diese Seite geht die exakte Zustandsmaschine und ihre Sonderfälle durch.
+Das Prinzip in einem Satz: **steigt der Akku-SoC, während das Heimlade-Signal aus ist, muss das Auto woanders laden.** Kein GPS, keine Hersteller-API, keine Ladesäulenliste nötig. Diese Seite geht genau durch, wie `ChargeDetector` (engine.py) aus dieser einen Idee einen rohen Strom von SoC-Messwerten in bestätigte Fremdladungs-Sessions verwandelt, samt aller Sonderfälle.
 
 ## Die Kern-Parameter
 

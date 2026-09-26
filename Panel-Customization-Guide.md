@@ -2,11 +2,11 @@
 
 # Panel Customization Guide
 
-A practical walkthrough of the Beta Overview tab's card customization — see the README's [Overview (Beta) tab](https://github.com/weskona/ev_assistant#panel--dashboard) section for the one-paragraph summary.
+A practical walkthrough of the Beta Overview tab's card customization — see [Panel Tour](Panel-Tour)'s Overview (Beta) tab section for the one-paragraph summary.
 
 ## Opening it
 
-On the **Overview (Beta)** tab, click the gear-icon **"Anpassen"** button next to the pill row at the top. This opens a popup listing every available card for the current [charging mode](https://github.com/weskona/ev_assistant#charging-mode) (Home only / Mixed / Away only) — the set of available cards adapts the same way the tab itself already does (e.g. no wallbox card in Away-only mode).
+On the **Overview (Beta)** tab, click the gear-icon **"Anpassen"** button next to the pill row at the top. This opens a popup listing every available card for the current [charging mode](Configuration#charging-mode) (Home only / Mixed / Away only) — the set of available cards adapts the same way the tab itself already does (e.g. no wallbox card in Away-only mode).
 
 ## What you can change
 
