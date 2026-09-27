@@ -12,6 +12,7 @@
   - [External Charge Detection](External-Charge-Detection-Deep-Dive)
   - [Usage Profile & Recency-Weighting](Usage-Profile-Deep-Dive)
   - [Panel Customization Guide](Panel-Customization-Guide)
+  - [Tips and Tricks](Tips-and-Tricks)
   - [Architecture & Contributing](Architecture-and-Contributing)
   - [FAQ / Troubleshooting](FAQ-Troubleshooting)
 
@@ -27,6 +28,7 @@
   - [Fremdladungserkennung](External-Charge-Detection-Deep-Dive-DE)
   - [Nutzungsprofil & Recency-Weighting](Usage-Profile-Deep-Dive-DE)
   - [Anleitung: Panel anpassen](Panel-Customization-Guide-DE)
+  - [Tipps und Tricks](Tips-and-Tricks-DE)
   - [Architektur & Mitwirken](Architecture-and-Contributing-DE)
   - [FAQ / Fehlersuche](FAQ-Troubleshooting-DE)
 

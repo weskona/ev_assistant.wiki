@@ -17,6 +17,7 @@ Die vollständige Dokumentation für EV Assistant lebt hier. Die [README](https:
 - **[Fremdladungserkennung](External-Charge-Detection-Deep-Dive-DE)** — die exakte Zustandsmaschine hinter `ChargeDetector`: Sitzung starten/beenden, der Rekuperations-Schutz, das Zusammenführen fälschlich aufgeteilter Sitzungen und die Plausibilitätsprüfungen.
 - **[Nutzungsprofil & Recency-Weighting](Usage-Profile-Deep-Dive-DE)** — Live-SoC-Ratchet vs. Fahrtenbuch, das gleitende 8-Tage-Fenster-Modell, Urlaubs-Ausschluss und die Migration bestehender Installationen.
 - **[Anleitung: Panel anpassen](Panel-Customization-Guide-DE)** — eine praktische Anleitung zur Karten-Auswahl, Drag & Drop und Größenänderung im Beta-Panel.
+- **[Tipps und Tricks](Tips-and-Tricks-DE)** — Home-Assistant-Kniffe, die eine echte Grenze von EV Assistant umgehen, z.B. mehrere mögliche Fahrer bei der Fahrt-Ortserkennung ohne jede Code-Änderung.
 - **[Architektur & Mitwirken](Architecture-and-Contributing-DE)** — die Modul-Struktur, warum die Trennung engine/coordinator wichtig ist, und eine Schritt-für-Schritt-Anleitung zum Hinzufügen eines neuen Sensors.
 - **[FAQ / Fehlersuche](FAQ-Troubleshooting-DE)** — Einrichtungsprobleme sowie Verhaltensfragen, die aufkommen, sobald die automatische evcc-Steuerung läuft, z.B. „warum lädt das Auto gerade", „warum wurde nachts aus dem Netz geladen statt auf PV zu warten", „evcc zeigt `smart` statt `pv` an, ist das ein Bug".
 

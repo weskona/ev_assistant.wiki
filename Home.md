@@ -17,6 +17,7 @@ The full documentation for EV Assistant lives here. The [README](https://github.
 - **[External Charge Detection](External-Charge-Detection-Deep-Dive)** — the exact state machine behind `ChargeDetector`: starting/ending a session, the regen-braking guard, merging a falsely split session, and the plausibility checks.
 - **[Usage Profile & Recency-Weighting](Usage-Profile-Deep-Dive)** — the live-SoC ratchet vs. the trip log, the 8-day sliding window model, vacation exclusion, and the migration for existing installs.
 - **[Panel Customization Guide](Panel-Customization-Guide)** — a practical walkthrough of the Beta panel's card selection, drag-and-drop reordering, and sizing.
+- **[Tips and Tricks](Tips-and-Tricks)** — Home Assistant tricks that work around a real EV Assistant limitation, e.g. handling multiple possible drivers for trip location without any code change.
 - **[Architecture & Contributing](Architecture-and-Contributing)** — the module layout, why the engine/coordinator split matters, and a step-by-step guide to adding a new sensor.
 - **[FAQ / Troubleshooting](FAQ-Troubleshooting)** — setup issues plus behavior questions that come up once the automatic evcc control is running, e.g. "why is my car charging right now", "why did it charge overnight instead of waiting for solar", "the mode shows `smart` in evcc, is that a bug".
 
