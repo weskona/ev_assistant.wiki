@@ -22,6 +22,8 @@ logger:
 
 **All the energy estimates look off by a consistent factor.** Double-check the usable battery capacity entered in [Configuration](Configuration) step 1 — it's the *net* usable kWh your car can actually charge to/from, not the larger gross/factory figure some manufacturers advertise. Every SoC-based kWh estimate in the integration scales directly off this one number.
 
+**Home-charging kWh/consumption (kWh/100km) suddenly looks absurdly high, or an `evcc_vehicle_match_fallback` repair issue appears.** The automatic matching between your configured make/model and evcc's own vehicle title failed (differently-formatted names, e.g. "ID.3" vs "iD3" — this specific case is fixed as of 0.99.5, but any other mismatch has the same effect), so home kWh silently fell back to evcc's site-wide lifetime charging statistic instead of this vehicle's own session history. Fix: set "evcc Fahrzeugname" in the options to the exact title evcc shows for this vehicle, then use `reset_lifetime_kpis` (see [Services](Services)) to re-baseline the now-corrected figure.
+
 ## Automatic evcc mode control behavior
 
 ### "Why is my car charging right now?"

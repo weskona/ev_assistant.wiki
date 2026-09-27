@@ -22,6 +22,8 @@ logger:
 
 **Alle Energie-Schätzungen wirken um einen konstanten Faktor daneben.** Die in [Konfiguration](Configuration-DE) Schritt 1 eingetragene nutzbare Akkukapazität prüfen — es ist die *netto* nutzbare kWh, die das Auto tatsächlich laden/entladen kann, nicht die größere Brutto-/Werksangabe mancher Hersteller. Jede SoC-basierte kWh-Schätzung in der Integration skaliert direkt mit dieser einen Zahl.
 
+**Heimladen-kWh/Verbrauch (kWh/100km) wirkt plötzlich absurd hoch, oder ein Repair-Issue `evcc_vehicle_match_fallback` erscheint.** Die automatische Zuordnung zwischen konfiguriertem Hersteller/Modell und evccs eigenem Fahrzeug-Titel ist fehlgeschlagen (unterschiedlich formatierte Namen, z.B. "ID.3" vs. "iD3" — dieser konkrete Fall ist seit 0.99.5 behoben, jeder andere Formatierungs-Unterschied hat aber denselben Effekt), wodurch Heimladen-kWh stillschweigend auf evccs standortweite Lifetime-Ladestatistik zurückgefallen ist statt die Session-Historie dieses Fahrzeugs zu nutzen. Fix: "evcc Fahrzeugname" in den Optionen exakt auf den evcc-Anzeigetitel dieses Fahrzeugs setzen, danach `reset_lifetime_kpis` (siehe [Services](Services-DE)) nutzen, um den jetzt korrigierten Wert neu zu baselinen.
+
 ## Verhalten der automatischen evcc-Modus-Steuerung
 
 ### „Warum lädt mein Auto gerade?"
