@@ -82,7 +82,7 @@ This solves a case the day-ahead baseline above doesn't: a hard deadline. The `p
 In priority order, roughly:
 
 1. **Vacation** (`urlaub_entity` active) — the whole control pauses, nothing is written.
-2. **Weekly full-charge balancing** (`weekly_full_charge_enabled`, due) — forces `minpv` / target 100%.
+2. **Weekly full-charge balancing** (`weekly_full_charge_enabled`, due *and* today's solar day is over) — forces `minpv` / target 100%. Becoming due (interval elapsed) and actually triggering are two separate things: a mid-day due date waits for today's PV forecast to be (nearly) used up first (or a fixed 23:00 local fallback without a configured PV-remaining-today entity), instead of immediately cutting off the rest of the day's solar — production incident: becoming due at 13:29 used to force it right then. The `evcc_mode_control` sensor's `balancing_faellig` (due) and `balancing_aktiv` (actually forcing) attributes reflect this and can differ.
 3. **A manual mode or the write-back pause** (`set_evcc_manual_mode`, `set_evcc_mode_control_pause`) — the panel keeps showing the computed recommendation, but nothing is written to evcc until it's cleared.
 4. **An active charge plan** (`set_evcc_charge_plan`) — the automatic control steps back entirely; evcc's own tariff-/PV-optimized planning takes over.
 5. The day-ahead `pv`/`now` baseline + PV-surplus carryover (above).

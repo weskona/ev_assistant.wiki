@@ -82,7 +82,7 @@ Das löst einen Fall, den die Tages-Basis-Entscheidung oben nicht abdeckt: eine 
 In ungefährer Prioritätsreihenfolge:
 
 1. **Urlaub** (`urlaub_entity` aktiv) — die komplette Steuerung pausiert, es wird nichts geschrieben.
-2. **Wöchentliches Balancing** (`weekly_full_charge_enabled`, fällig) — erzwingt `minpv` / Ziel 100 %.
+2. **Wöchentliches Balancing** (`weekly_full_charge_enabled`, fällig *und* der heutige Solartag ist vorbei) — erzwingt `minpv` / Ziel 100 %. "Fällig werden" (Intervall abgelaufen) und "tatsächlich auslösen" sind zwei getrennte Dinge: eine mittags fällige Vollladung wartet erst, bis die heutige PV-Prognose (fast) aufgebraucht ist (oder eine feste Fallback-Stunde, 23 Uhr lokal, ohne konfigurierte PV-Restprognose-Entität), statt sofort den Rest des Solartags abzuschneiden — Produktionsvorfall: fällig um 13:29 erzwang bislang sofort. Die Attribute `balancing_faellig` (fällig) und `balancing_aktiv` (tatsächlich erzwungen) des `evcc_mode_control`-Sensors spiegeln das wider und können auseinanderfallen.
 3. **Manueller Modus oder Schreib-Pause** (`set_evcc_manual_mode`, `set_evcc_mode_control_pause`) — das Panel zeigt weiterhin die berechnete Empfehlung, es wird aber nichts an evcc geschrieben, bis das aufgehoben wird.
 4. **Aktiver Ladeplan** (`set_evcc_charge_plan`) — die automatische Steuerung tritt komplett zurück; evccs eigene Tarif-/PV-optimierte Planung übernimmt.
 5. Die `pv`/`now`-Tages-Basis-Entscheidung + PV-Überschuss-Anrechnung (oben).
