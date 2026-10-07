@@ -65,13 +65,17 @@ blended_price = (surplus_w × feed-in tariff + grid_topup_w × grid price) / wal
 
 The equivalent price ceiling for your configured share is computed **fresh every cycle** from evcc's own live tariffs (`tariffFeedIn`/`tariffGrid`), not stored as a fixed number — so it stays correct automatically if your tariff changes. A sensible starting point is 50% (the exact midpoint between your feed-in tariff and grid price): `ceiling = (feed_in + grid) / 2`. The Analyse panel tab has a "Wirtschaftlichkeit Netz-Zuschuss" card visualizing this live (see [Panel Tour](Panel-Tour)).
 
+## Max. target SoC
+
+The daily profile-based target SoC written to evcc is capped at a configurable percentage (`evcc_mode_control_target_soc_max`, default **80 %**), so the car isn't charged to 100 % every single day — which many manufacturers say accelerates battery aging. The cap also applies when the target is boosted to take up real PV surplus that would otherwise go to waste: it boosts up to the cap instead of always to 100 %. It deliberately does **not** limit the separate, opt-in [weekly full charge](#everything-that-can-override-the-profile-based-mode) for cell balancing, which still reaches a true 100 % when due. The active cap is visible as the `target_soc_max` attribute of the "evcc Modus-Steuerung" sensor, and it can be changed in the panel's "Automatische Ladesteuerung" card as well as in the options.
+
 ## Home battery priority (separate mechanism)
 
 `evcc_battery_priority_enabled` is unrelated to the mode decision above — it's about evcc's own `prioritySoc` setting (how much PV surplus the home battery gets before the vehicle does). A `prioritySoc` fixed at 100% means the battery always fills up completely first on any PV-surplus day; if the vehicle leaves right around when that happens, it gets essentially no solar charge. When enabled, ev_assistant lowers `prioritySoc` while the vehicle is plugged in (giving it priority over the battery) and restores your own setting once it disconnects. This only affects how *charging* surplus is split — it has no effect on the battery's *discharge* behavior.
 
 ## Charge Plan
 
-A separate, opt-in-by-use complement to everything above: sets evcc's own charging plan (target-time charging) via the `set_evcc_charge_plan` service (`config_entry_id`, `target_soc`, `target_time` as a Unix timestamp) or the "Ladeplan" panel card — "the car needs to be at 80% by 7am tomorrow." evcc then decides itself *when* to charge (tariff-/PV-optimized) to hit that deadline, the same mechanism its own UI's charging plan uses. Only needs `evcc_host` configured, no `evcc_mode_control_enabled`.
+A separate, opt-in-by-use complement to everything above: sets evcc's own charging plan (target-time charging) via the `set_evcc_charge_plan` service (`config_entry_id`, `target_soc`, `target_time` as a Unix timestamp) or the "Ladeplan" section of the panel's "Automatische Ladesteuerung" card — "the car needs to be at 80% by 7am tomorrow." evcc then decides itself *when* to charge (tariff-/PV-optimized) to hit that deadline, the same mechanism its own UI's charging plan uses. Only needs `evcc_host` configured, no `evcc_mode_control_enabled`.
 
 This solves a case the day-ahead baseline above doesn't: a hard deadline. The `pv`/`now` decision only looks at tomorrow's typical usage, never a specific clock time.
 

@@ -17,6 +17,18 @@ The principle in one sentence: **if the battery SoC rises while the home-chargin
 
 A session starts when `soc - anchor_soc >= start_delta`. The "anchor" is the last resting SoC value — wherever the vehicle was sitting before this rise began.
 
+A rise does **not** start a session while the home-charging signal is on, and — since 0.99.32 — not while the vehicle is confirmed connected to **your own charge point** (see the next section). In both cases the anchor simply follows the SoC.
+
+## Not while connected to your own charge point (`home_connected`)
+
+After a home charge ends, the SoC can keep creeping up for hours (BMS cell rebalancing: 60 → 61 → 62 %) while the car is still plugged into the wallbox and the charging power is long 0 W. Once "home charging" is off, such a rise would look exactly like a charge at a foreign station. So the detector gets one more signal, `home_connected` — "the vehicle is connected to your own charge point" — and while it is true, no external charge is started, however large the rise; the anchor just follows the SoC.
+
+The signal comes from, in this order:
+
+1. the optional **wallbox "connected" sensor** (`wallbox_connected_entity`, see [Configuration](Configuration)), if configured;
+2. otherwise evcc's charge-point field `connected` of the configured charge point — if evcc reports a *different* vehicle on that charge point (multi-vehicle household), it is not used for this vehicle.
+
+**Only effective with one of the two.** Without either, `home_connected` stays unknown and the behaviour is unchanged. The optional plug sensor (`plug_entity`) is deliberately **not** used for this: it is also "on" at a foreign charging station, where the rise is exactly the external charge to be detected.
 ## Tracking the peak, and what `noise` actually gates
 
 While a session is active, each new reading only updates the tracked peak if it exceeds `peak_soc + noise`. A reading that doesn't clear that bar is otherwise inert — it neither raises the peak nor resets the "last rise" timestamp used for the idle timeout, and it doesn't trigger the drop-ends check either. This is what makes `noise` purely a *stability* filter on the peak, separate from `start_delta` (which only gates whether a session starts at all).
@@ -37,12 +49,14 @@ Even with reasonable settings, a coarse/infrequent SoC source can occasionally s
 
 ## The plausibility check (`MAX_PLAUSIBLE_CHARGE_KW = 150`)
 
-Two independent guards, both reject only the implausible *piece*, not the whole detector state:
+Three independent guards, each rejects only the implausible *piece*, not the whole detector state:
+
+- **At the start step**: the rise that would *start* a session is checked the same way (SoC rise vs. the time since the anchor). A brief dip that recovers — e.g. 79 % → 74 % for 2.5 s (wake-up glitch) and straight back — would otherwise move the anchor down and make the recovery look like a 74 → 79 % charge; four points in 2.5 s is physically impossible, so the anchor is just moved and nothing starts. Real charges, including ones missed over long telemetry gaps, are unaffected (their rise spans enough time).
 
 - **Mid-session, per rise-step**: if a single incremental rise implies more than 150 kW (computed purely from the SoC delta and elapsed time), that one sample is ignored — the peak and "last rise" timestamp don't advance for it, but the session otherwise continues normally. This catches a momentary sensor glitch (e.g. a multi-percent jump within milliseconds) without discarding an otherwise-real session.
 - **Whole session, at finalization**: if the *entire* session's average implied charging rate exceeds 150 kW, the whole session is discarded rather than logged as an implausible external charge. A genuinely long session (e.g. one that spans a multi-day telemetry gap) stays unaffected, since its long real duration keeps the average rate low even for a large SoC jump.
 
-Neither check touches a SoC *drop* — that's a completely separate code path (driving/standby discharge) that these guards don't watch at all.
+None of these checks touches a SoC *drop* — that's a completely separate code path (driving/standby discharge) that these guards don't watch at all.
 
 ## Which energy figure gets used
 

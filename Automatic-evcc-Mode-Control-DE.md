@@ -65,13 +65,17 @@ mischpreis = (überschuss_w × einspeiseverg. + netzanteil_w × netzpreis) / wal
 
 Die passende Preis-Obergrenze für den konfigurierten Anteil wird **bei jedem Zyklus frisch** aus evccs eigenen Live-Tarifen (`tariffFeedIn`/`tariffGrid`) berechnet, nicht als fester Wert gespeichert — bleibt also automatisch korrekt, wenn sich der Tarif ändert. Ein sinnvoller Startwert ist 50 % (genau die Mitte zwischen Einspeisevergütung und Netzpreis): `obergrenze = (einspeiseverg. + netzpreis) / 2`. Der Analyse-Tab im Panel zeigt das live als Karte „Wirtschaftlichkeit Netz-Zuschuss" (siehe [Panel-Rundgang](Panel-Tour-DE)).
 
+## Max. Ziel-SoC
+
+Das tägliche, profilbasierte Ziel-SoC, das an evcc geschrieben wird, ist auf einen einstellbaren Prozentwert begrenzt (`evcc_mode_control_target_soc_max`, Standard **80 %**), damit das Auto nicht jeden Tag auf 100 % geladen wird — was nach Aussage vieler Hersteller die Batteriealterung beschleunigt. Die Grenze gilt auch, wenn das Ziel angehoben wird, um echten PV-Überschuss aufzunehmen, der sonst ungenutzt bliebe: es wird bis zur Grenze angehoben statt immer auf 100 %. Die separate, opt-in wöchentliche Vollladung (siehe „Alles, was den profilbasierten Modus übersteuern kann") für den Zellausgleich begrenzt sie bewusst **nicht**, sie erreicht bei Fälligkeit weiterhin echte 100 %. Die aktive Grenze zeigt das Attribut `target_soc_max` des Sensors „evcc Modus-Steuerung"; einstellbar ist sie in der Panel-Karte „Automatische Ladesteuerung" und in den Optionen.
+
 ## Speicher-Priorität (separater Mechanismus)
 
 `evcc_battery_priority_enabled` hat nichts mit der Modus-Entscheidung oben zu tun — es geht um evccs eigene `prioritySoc`-Einstellung (wie viel PV-Überschuss der Heimspeicher bekommt, bevor das Fahrzeug etwas abbekommt). Eine fest auf 100 % stehende `prioritySoc` bedeutet, dass der Speicher an jedem PV-Überschuss-Tag immer zuerst komplett volllädt; fährt das Fahrzeug genau dann los, bekommt es praktisch keine Solarladung ab. Aktiviert, senkt ev_assistant `prioritySoc`, während das Fahrzeug angesteckt ist (gibt ihm Vorrang vor dem Speicher), und stellt die eigene Einstellung wieder her, sobald es abgesteckt wird. Das betrifft nur, wie *Lade*-Überschuss verteilt wird — kein Einfluss auf das *Entlade*-Verhalten des Speichers.
 
 ## Ladeplan
 
-Eine separate, nach Bedarf nutzbare Ergänzung zu allem oben: setzt evccs eigenen Ladeplan (Zielzeit-Laden) über den Service `set_evcc_charge_plan` (`config_entry_id`, `target_soc`, `target_time` als Unix-Zeitstempel) oder die Panel-Karte „Ladeplan" — „das Auto soll morgen früh um 7 Uhr bei 80 % sein." evcc entscheidet danach selbst, WANN (tarif-/PV-optimiert) geladen wird, um diese Deadline zu erreichen — derselbe Mechanismus wie evccs eigener Ladeplan in der Oberfläche. Braucht nur einen konfigurierten `evcc_host`, keine aktivierte `evcc_mode_control_enabled`.
+Eine separate, nach Bedarf nutzbare Ergänzung zu allem oben: setzt evccs eigenen Ladeplan (Zielzeit-Laden) über den Service `set_evcc_charge_plan` (`config_entry_id`, `target_soc`, `target_time` als Unix-Zeitstempel) oder den Abschnitt „Ladeplan" der Panel-Karte „Automatische Ladesteuerung" — „das Auto soll morgen früh um 7 Uhr bei 80 % sein." evcc entscheidet danach selbst, WANN (tarif-/PV-optimiert) geladen wird, um diese Deadline zu erreichen — derselbe Mechanismus wie evccs eigener Ladeplan in der Oberfläche. Braucht nur einen konfigurierten `evcc_host`, keine aktivierte `evcc_mode_control_enabled`.
 
 Das löst einen Fall, den die Tages-Basis-Entscheidung oben nicht abdeckt: eine harte Deadline. Die `pv`/`now`-Entscheidung schaut nur auf den typischen Bedarf von morgen, nie auf eine konkrete Uhrzeit.
 

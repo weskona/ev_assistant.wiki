@@ -17,6 +17,18 @@ Das Prinzip in einem Satz: **steigt der Akku-SoC, während das Heimlade-Signal a
 
 Eine Sitzung startet, wenn `soc - anker_soc >= start_delta`. Der „Anker" ist der letzte Ruhe-SoC-Wert — dort, wo das Fahrzeug stand, bevor dieser Anstieg begann.
 
+Ein Anstieg startet **keine** Sitzung, solange das Heimlade-Signal an ist — und seit 0.99.32 auch nicht, solange das Fahrzeug nachweislich am **eigenen Ladepunkt** angesteckt ist (siehe nächster Abschnitt). In beiden Fällen folgt der Anker einfach dem SoC.
+
+## Nicht am eigenen Ladepunkt (`home_connected`)
+
+Nach Ende einer Heimladung kann der SoC über Stunden weiter ansteigen (BMS-Zellausgleich, „Rebalancing": 60 → 61 → 62 %), während das Auto noch an der Wallbox hängt und die Ladeleistung längst 0 W ist. Sobald „Heimladen" aus ist, sähe so ein Anstieg genau aus wie eine Ladung an einer fremden Säule. Deshalb bekommt die Erkennung ein weiteres Signal, `home_connected` — „das Fahrzeug ist am eigenen Ladepunkt angesteckt". Solange es wahr ist, startet keine Fremdladung, egal wie groß der Anstieg ist; der Anker folgt einfach dem SoC.
+
+Das Signal stammt in dieser Reihenfolge aus:
+
+1. dem optionalen **Wallbox-„verbunden"-Sensor** (`wallbox_connected_entity`, siehe [Konfiguration](Configuration-DE)), falls konfiguriert;
+2. sonst evccs Ladepunkt-Feld `connected` des konfigurierten Ladepunkts — meldet evcc dort ein *anderes* Fahrzeug (Mehr-Fahrzeug-Haushalt), wird es für dieses Fahrzeug nicht verwendet.
+
+**Wirkt nur mit einem der beiden.** Ohne beide bleibt `home_connected` unbekannt, das Verhalten ist unverändert. Der optionale Stecker-Sensor (`plug_entity`) wird dafür bewusst **nicht** verwendet: er ist auch an einer fremden Ladesäule „an", und genau dort soll der Anstieg als Fremdladung erkannt werden.
 ## Den Höchststand verfolgen — was `noise` wirklich steuert
 
 Während eine Sitzung aktiv ist, aktualisiert jeder neue Messwert den verfolgten Höchststand nur, wenn er `hoechststand + noise` übersteigt. Ein Wert, der diese Hürde nicht nimmt, ist ansonsten inert — er hebt weder den Höchststand an noch setzt er den „letzter Anstieg"-Zeitstempel (relevant für den Idle-Timeout) zurück, und er löst auch die Abfall-Prüfung nicht aus. Das macht `noise` zu einem reinen *Stabilitäts*-Filter auf den Höchststand, getrennt von `start_delta` (das nur steuert, OB überhaupt eine Sitzung startet).
@@ -37,12 +49,14 @@ Auch mit vernünftigen Einstellungen kann eine grobe/seltene SoC-Quelle gelegent
 
 ## Die Plausibilitätsprüfung (`MAX_PLAUSIBLE_CHARGE_KW = 150`)
 
-Zwei unabhängige Sicherungen, die jeweils nur das unplausible *Stück* verwerfen, nicht den gesamten Erkennungs-Zustand:
+Drei unabhängige Sicherungen, die jeweils nur das unplausible *Stück* verwerfen, nicht den gesamten Erkennungs-Zustand:
+
+- **Beim Startschritt**: der Anstieg, der eine Sitzung *starten* würde, wird genauso geprüft (SoC-Anstieg gegenüber der Zeit seit dem Anker). Ein kurzer Einbruch mit sofortiger Erholung — z.B. 79 % → 74 % für 2,5 s (Wach-Fenster-Glitch) und gleich zurück — würde sonst den Anker nach unten ziehen und die Rückkehr wie eine Ladung 74 → 79 % aussehen lassen; vier Punkte in 2,5 s sind physikalisch unmöglich, also wird nur der Anker nachgeführt und nichts gestartet. Echte Ladungen, auch über lange Telemetrie-Lücken verpasste, bleiben unberührt (ihr Anstieg erstreckt sich über genug Zeit).
 
 - **Mitten in der Sitzung, je Anstiegs-Schritt**: impliziert ein einzelner Anstieg mehr als 150 kW (rein aus SoC-Delta und vergangener Zeit berechnet), wird genau dieser Messwert ignoriert — Höchststand und „letzter Anstieg"-Zeitstempel rücken dafür nicht vor, die Sitzung läuft ansonsten normal weiter. Das fängt einen kurzzeitigen Sensor-Ausrutscher (z.B. ein Sprung um mehrere Prozentpunkte innerhalb von Millisekunden) ab, ohne eine sonst echte Sitzung zu verwerfen.
 - **Ganze Sitzung, beim Abschluss**: übersteigt die durchschnittliche implizierte Laderate der *gesamten* Sitzung 150 kW, wird die komplette Sitzung verworfen statt als unplausible Fremdladung protokolliert. Eine echte, lange Sitzung (z.B. über eine mehrtägige Telemetrie-Lücke hinweg) bleibt unberührt, da ihre lange echte Dauer die Durchschnittsrate auch bei einem großen SoC-Sprung niedrig hält.
 
-Keine der beiden Prüfungen betrifft einen SoC-*Abfall* — der läuft über einen komplett getrennten Pfad (Fahren/Standby-Verbrauch), den diese Sicherungen gar nicht beobachten.
+Keine dieser Prüfungen betrifft einen SoC-*Abfall* — der läuft über einen komplett getrennten Pfad (Fahren/Standby-Verbrauch), den diese Sicherungen gar nicht beobachten.
 
 ## Welcher Energiewert verwendet wird
 
