@@ -129,6 +129,16 @@ Trip log and external-charge entries accumulate for as long as the integration i
 
 All totals and averages — savings, €/100 km, total kWh/cost, `equivalent_full_cycles`, the AC/DC and provider breakdowns, and the consumption-by-temperature-band/weekday figures — are computed from running lifetime totals, not from the trip/charge lists directly, so archiving never changes any of them. Only the "recent window" you see via the `fahrtenbuch`/`historie` entity attributes and the panel's history views shrinks over time; the full record stays available through `export_fahrtenbuch`.
 
+## Vehicle image (for external cards)
+
+Optional, per vehicle (config entry), backend only — EV Assistant draws nothing itself; external cards such as Glow do. The contract:
+
+- **Upload:** `POST /api/file_upload` (Home Assistant standard) → `file_id` → service `ev_assistant.set_vehicle_image` (`config_entry_id`, `file_id`); remove with `ev_assistant.clear_vehicle_image`. Formats JPEG/PNG/WebP, ≤ 10 MB, ≤ 50 megapixels. The image is normalized: EXIF orientation applied, **all metadata removed** (phone photos contain GPS), longest side ≤ 1200 px, re-encoded as JPEG — cut-out images with transparency stay transparent (WebP with alpha). Errors are raised by the service (`ServiceValidationError`), never silent.
+- **Entity:** an `image` entity named "Vehicle image" (the entity id follows the vehicle and the Home Assistant language, e.g. `image.<vehicle>_vehicle_image` — so don't hard-code it; read it from `entities.vehicle_image` of the panel configuration), unique_id `<entry_id>_vehicle_image`. It **always exists** per vehicle, is hidden but enabled, and is `unknown` while there is no image. It appears in the panel configuration as `entities.vehicle_image` (top level and in every `vehicles[i].entities`); its entity id is stable from the start, so cards do not need to refresh anything after set/clear — they only watch the state.
+- **No placeholder:** EV Assistant delivers none. While the state is `unknown`, show your own and do **not** request `image_proxy` (it answers HTTP 500); `entity_picture` is always set, even without an image. With an image the state is the time of the last change and `entity_picture` points to `/api/image_proxy/<entity_id>?token=…`.
+- **Storage:** a file `<config>/ev_assistant_images/<entry_id>.jpg|webp` — not in the integration data. Removed with the vehicle (not on reload). Part of Home Assistant's own backups, **not** of the EV Assistant data backup. If your `/config` is a git repository, add `ev_assistant_images/` to `.gitignore`.
+- **Requirements:** Home Assistant 2024.4.0 or newer (Pillow is part of core since then).
+
 ## Example: pinning a few sensors on a dashboard
 
 The [sidebar panel](Panel-Tour) already covers all of this in far more depth — this is just for pinning a few values onto a dashboard you already have. Replace `your_vehicle` with your device's actual entity_id slug.

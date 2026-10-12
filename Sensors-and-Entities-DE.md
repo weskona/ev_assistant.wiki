@@ -129,6 +129,16 @@ Fahrtenbuch- und Fremdladungs-Einträge sammeln sich an, solange die Integration
 
 Alle Summen und Durchschnittswerte — Ersparnis, €/100 km, Gesamt-kWh/-Kosten, `equivalent_full_cycles`, die AC/DC- und Anbieter-Aufschlüsselung sowie die Verbrauchs-/Temperaturband-/Wochentags-Werte — werden aus laufend gepflegten Lebenszeit-Summen berechnet, nicht direkt aus den Fahrtenbuch-/Ladehistorie-Listen — die Archivierung ändert sie daher nie. Nur das "aktuelle Fenster", das über die `fahrtenbuch`/`historie`-Entity-Attribute und die Historien-Ansichten im Panel sichtbar ist, schrumpft mit der Zeit; der vollständige Datensatz bleibt über `export_fahrtenbuch` verfügbar.
 
+## Fahrzeugbild (für externe Karten)
+
+Optional, je Fahrzeug (Config-Entry), reines Backend — EV Assistant zeichnet selbst nichts, das übernehmen externe Karten wie Glow. Der Vertrag:
+
+- **Hochladen:** `POST /api/file_upload` (Home-Assistant-Standard) → `file_id` → Service `ev_assistant.set_vehicle_image` (`config_entry_id`, `file_id`); Entfernen mit `ev_assistant.clear_vehicle_image`. Formate JPEG/PNG/WebP, ≤ 10 MB, ≤ 50 Megapixel. Das Bild wird normalisiert: EXIF-Orientierung angewendet, **alle Metadaten entfernt** (Handyfotos enthalten GPS), längste Seite ≤ 1200 px, als JPEG neu kodiert — freigestellte Bilder mit Transparenz bleiben transparent (WebP mit Alpha). Fehler wirft der Service (`ServiceValidationError`), nie still.
+- **Entität:** eine `image`-Entität „Fahrzeugbild" (die Entity-ID richtet sich nach Fahrzeug und Home-Assistant-Sprache, z. B. `image.<fahrzeug>_fahrzeugbild` — nicht fest verdrahten, sondern aus `entities.vehicle_image` der Panel-Konfiguration lesen), unique_id `<entry_id>_vehicle_image`. Sie **existiert immer** je Fahrzeug, ist versteckt, aber aktiviert, und steht ohne Bild auf `unknown`. In der Panel-Konfiguration steht sie als `entities.vehicle_image` (Top-Level und in jedem `vehicles[i].entities`); die Entity-ID ist von Anfang an stabil, Karten müssen nach set/clear nichts neu laden, sondern nur den State beobachten.
+- **Kein Platzhalter:** EV Assistant liefert keinen. Bei State `unknown` den eigenen zeigen und **nicht** `image_proxy` abrufen (antwortet mit HTTP 500); `entity_picture` ist immer gesetzt, auch ohne Bild. Mit Bild ist der State der Zeitpunkt der letzten Änderung und `entity_picture` zeigt auf `/api/image_proxy/<entity_id>?token=…`.
+- **Ablage:** Datei `<config>/ev_assistant_images/<entry_id>.jpg|webp` — nicht in den Integrationsdaten. Wird mit dem Fahrzeug entfernt (nicht beim Neuladen). Teil der Home-Assistant-eigenen Backups, **nicht** der EV-Assistant-Datensicherung. Liegt `/config` in einem Git-Repository, `ev_assistant_images/` in die `.gitignore` eintragen.
+- **Voraussetzung:** Home Assistant 2024.4.0 oder neuer (Pillow ist seitdem Teil des Cores).
+
 ## Beispiel: ein paar Sensoren auf einem Dashboard
 
 Das [Seitenleisten-Panel](Panel-Tour-DE) deckt das bereits ausführlich ab — hier geht es nur darum, ein paar Werte auf ein Dashboard zu heften, das du schon hast. `dein_fahrzeug` durch die tatsächliche Entity-ID deines Geräts ersetzen.
