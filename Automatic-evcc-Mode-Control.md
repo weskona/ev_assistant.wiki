@@ -86,12 +86,16 @@ This solves a case the day-ahead baseline above doesn't: a hard deadline. The `p
 In priority order, roughly:
 
 1. **Vacation** (`urlaub_entity` active) — the whole control pauses, nothing is written.
-2. **Weekly full-charge balancing** (`weekly_full_charge_enabled`, due *and* today's solar day is over) — forces `minpv` / target 100%. Becoming due (interval elapsed) and actually triggering are two separate things: a mid-day due date waits for today's PV forecast to be (nearly) used up first (or a fixed 23:00 local fallback without a configured PV-remaining-today entity), instead of immediately cutting off the rest of the day's solar — production incident: becoming due at 13:29 used to force it right then. The `evcc_mode_control` sensor's `balancing_faellig` (due) and `balancing_aktiv` (actually forcing) attributes reflect this and can differ.
+2. **Weekly full-charge balancing** (`weekly_full_charge_enabled`) — as soon as it is due (interval elapsed since the last full charge ≥ 98 %), the target SoC is raised to **100 %**; the daily maximum target SoC does not apply to it. It has two stages:
+   - **Stage 1 — due:** target 100 %, mode unchanged (`pv`). Surplus (sun, full home battery) is charged into the car right away, without forcing grid power. The real-time PV override may still add `minpv` where the grid top-up is economical.
+   - **Stage 2 — forced:** `minpv` + 100 %, i.e. grid power is allowed. This happens when the PV that is still to come cannot finish the charge: the PV left for the car (remaining-today forecast minus remaining house consumption) is less than the energy needed up to 100 % × 1.2, or the solar day is over (forecast ≤ 0.3 kWh) **and** tomorrow's forecast (`pv_forecast_entity`) does not cover the need either. So in winter with hardly any PV a full charge still gets completed. If the PV is sufficient it is *not* forced, also not at night: the charge may pause overnight and finish with surplus the next morning (at 00:00 the remaining-today forecast jumps to the new day's forecast).
+   - Without a configured remaining-today forecast entity the fallback is the night, 23:00 until 06:00 local time.
+   The `evcc_mode_control` sensor's attributes: `balancing_faellig` and `balancing_aktiv` (override in effect, target 100 % — the Glow card pulses its button while the car is charging) are true from stage 1 on; `balancing_erzwungen` only in stage 2.
 3. **A manual mode or the write-back pause** (`set_evcc_manual_mode`, `set_evcc_mode_control_pause`) — the panel keeps showing the computed recommendation, but nothing is written to evcc until it's cleared.
 4. **An active charge plan** (`set_evcc_charge_plan`) — the automatic control steps back entirely; evcc's own tariff-/PV-optimized planning takes over.
 5. The day-ahead `pv`/`now` baseline + PV-surplus carryover (above).
 6. The real-time override + economic cap (above), only ever `pv` → `minpv`.
-7. The opportunistic surplus target raise (`target_soc` → 100% while real surplus is available and mode is already `pv`).
+7. The opportunistic surplus target raise (`target_soc` → the maximum target SoC while real surplus is available and mode is already `pv`). Its on/off state is persisted for up to 15 minutes, so a reload of the integration (e.g. after changing the maximum target SoC) or a Home Assistant restart does not interrupt a running PV charge; after a longer outage it starts "inactive" again.
 
 ## Example: notify when forced grid charging kicks in
 

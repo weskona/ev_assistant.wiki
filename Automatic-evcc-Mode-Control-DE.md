@@ -86,12 +86,16 @@ Das löst einen Fall, den die Tages-Basis-Entscheidung oben nicht abdeckt: eine 
 In ungefährer Prioritätsreihenfolge:
 
 1. **Urlaub** (`urlaub_entity` aktiv) — die komplette Steuerung pausiert, es wird nichts geschrieben.
-2. **Wöchentliches Balancing** (`weekly_full_charge_enabled`, fällig *und* der heutige Solartag ist vorbei) — erzwingt `minpv` / Ziel 100 %. "Fällig werden" (Intervall abgelaufen) und "tatsächlich auslösen" sind zwei getrennte Dinge: eine mittags fällige Vollladung wartet erst, bis die heutige PV-Prognose (fast) aufgebraucht ist (oder eine feste Fallback-Stunde, 23 Uhr lokal, ohne konfigurierte PV-Restprognose-Entität), statt sofort den Rest des Solartags abzuschneiden — Produktionsvorfall: fällig um 13:29 erzwang bislang sofort. Die Attribute `balancing_faellig` (fällig) und `balancing_aktiv` (tatsächlich erzwungen) des `evcc_mode_control`-Sensors spiegeln das wider und können auseinanderfallen.
+2. **Wöchentliche Vollladung** (`weekly_full_charge_enabled`) — sobald sie fällig ist (Intervall seit der letzten Vollladung ≥ 98 % abgelaufen), wird das Ziel-SoC auf **100 %** angehoben; das tägliche maximale Ziel-SoC gilt dafür nicht. Zwei Stufen:
+   - **Stufe 1 — fällig:** Ziel 100 %, Modus unverändert (`pv`). Überschuss (Sonne, voller Hausspeicher) geht sofort ins Auto, ohne Netzstrom zu erzwingen. Die Echtzeit-PV-Übersteuerung kann bei wirtschaftlich passendem Netzzuschuss weiterhin `minpv` ergänzen.
+   - **Stufe 2 — erzwungen:** `minpv` + 100 %, also Netzstrom erlaubt. Das passiert, wenn die noch kommende PV die Ladung nicht mehr schafft: die PV, die dem Auto bleibt (Heute-Restprognose minus Resthausverbrauch), ist kleiner als der Bedarf bis 100 % × 1,2, oder der Solartag ist vorbei (Prognose ≤ 0,3 kWh) **und** die Prognose für morgen (`pv_forecast_entity`) deckt den Bedarf ebenfalls nicht. So wird im Winter mit kaum PV eine Vollladung trotzdem erreicht. Reicht die PV, wird *nicht* erzwungen, auch nachts nicht: die Ladung darf nachts pausieren und morgens per Überschuss fertig werden (um 0 Uhr springt die Heute-Restprognose auf die Prognose des neuen Tages).
+   - Ohne konfigurierte Heute-Restprognose-Entität gilt als Fallback die Nacht, 23 bis 6 Uhr lokal.
+   Attribute des `evcc_mode_control`-Sensors: `balancing_faellig` und `balancing_aktiv` (Override wirksam, Ziel 100 % — die Glow-Karte pulsiert ihren Knopf, solange das Auto lädt) sind ab Stufe 1 wahr, `balancing_erzwungen` nur in Stufe 2.
 3. **Manueller Modus oder Schreib-Pause** (`set_evcc_manual_mode`, `set_evcc_mode_control_pause`) — das Panel zeigt weiterhin die berechnete Empfehlung, es wird aber nichts an evcc geschrieben, bis das aufgehoben wird.
 4. **Aktiver Ladeplan** (`set_evcc_charge_plan`) — die automatische Steuerung tritt komplett zurück; evccs eigene Tarif-/PV-optimierte Planung übernimmt.
 5. Die `pv`/`now`-Tages-Basis-Entscheidung + PV-Überschuss-Anrechnung (oben).
 6. Die Echtzeit-Übersteuerung + wirtschaftliche Kappung (oben), immer nur `pv` → `minpv`.
-7. Die Überschuss-Zielanhebung (`target_soc` → 100 %, solange echter Überschuss anliegt und der Modus schon `pv` ist).
+7. Die Überschuss-Zielanhebung (`target_soc` → maximales Ziel-SoC, solange echter Überschuss anliegt und der Modus schon `pv` ist). Ihr Zustand wird bis zu 15 Minuten lang gespeichert, damit ein Reload der Integration (z. B. nach Änderung des maximalen Ziel-SoC) oder ein Home-Assistant-Neustart eine laufende PV-Ladung nicht unterbricht; nach längerem Ausfall startet sie wieder "inaktiv".
 
 ## Beispiel: Benachrichtigung bei erzwungenem Netzladen
 
