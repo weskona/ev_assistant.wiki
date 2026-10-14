@@ -40,6 +40,18 @@ A day correctly excluded as vacation (`urlaub_entity` active) simply never gets 
 
 `clamp_weekday_contribution()` caps how far a single day's contribution can pull the current window average before it's added — this is unrelated to the window mechanism itself and applies the same way it always has, just against the window's current average instead of a lifetime one.
 
+## Typical morning departure (0.99.48)
+
+Observation only — nothing here is wired into the evcc mode control or charge plans. The plug profile (`plug_window`) additionally derives the **typical morning departure (unplugging) per weekday**, for THIS vehicle only (evcc `vehicleName`; another vehicle on the same loadpoint counts as unplugged).
+
+- **Capture:** an unplugged edge creates a candidate (time = start of the unplugged state, ±15 s poll accuracy). It is confirmed only after the vehicle stayed unplugged for 10 minutes; re-plugging earlier discards it. Only the **first confirmed departure of the calendar day** counts, and only between 04:00 and 12:00 local time. Nights without plugging in and days without a morning unplug give **no measurement** (not 0).
+- **Uncertain times:** if the gap to the previous successful evcc poll is larger than 3 poll intervals (evcc unreachable, Home Assistant restart) when the edge is detected, the entry is flagged `abfahrt_unsicher`. It stays in the raw data but is not used for the statistics.
+- **Holiday:** the holiday flag (`urlaub`) is frozen on the day entry; the service `urlaub_seit` marks plug entries retroactively (nothing is deleted). Marked days are not counted.
+- **Statistics per weekday** (minutes since midnight; times are never averaged): median and MAD; an outlier is `|t − median| > max(3 × MAD, 45 min)`; **typical** = median of the non-outliers; **earliest** = earliest non-outlier (10th percentile from 10 values on); **confidence** = share of the measurements within 45 minutes of the median — below 0.6 the weekday is "inconsistent" (no time), below 4 valid measurements "not reliable yet" (no time). The raw data is kept, outliers are only counted.
+- **Window:** 12 entries per weekday for the plug profile (`PLUG_WINDOW_ENTRIES`), independent of the usage profiles' 8. The average plug duration is calculated as before, now over up to 12 entries. Entries from before 0.99.48 stay valid but give no departure measurement.
+
+Limits: it takes about 4 weeks per weekday until a time is shown; there is **no backfill** (the old `letzter_disconnect` is overwritten on every edge and is not the morning departure; evcc's `/api/sessions` only knows charging sessions, `finished` is the end of charging). Unplugging is not exactly the departure time. The sensor is `morning_departure` ([Sensors & Entities](Sensors-and-Entities)), the display is the section "Typische Abfahrt" in the Steckerprofil card ([Panel Tour](Panel-Tour)).
+
 ## Migration
 
 Existing installations weren't reset to empty when this shipped. A one-time, idempotent migration converts each weekday's old lifetime total/count into a single synthetic window entry (dated "yesterday", so it's the first thing evicted once real data starts flowing in) — your existing average carries over as day 1 of the new window instead of disappearing.

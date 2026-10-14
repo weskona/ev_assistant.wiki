@@ -38,6 +38,18 @@ Ein korrekt als Urlaub ausgeschlossener Tag (`urlaub_entity` aktiv) bekommt gar 
 
 `clamp_weekday_contribution()` deckelt, wie stark der Beitrag eines einzelnen Tages den aktuellen Fenster-Schnitt verschieben darf, bevor er addiert wird — das ist unabhängig vom Fenster-Mechanismus selbst und wirkt genau wie zuvor, nur gegen den aktuellen Fenster-Schnitt statt einen Lebenszeit-Schnitt.
 
+## Typische Morgen-Abfahrt (0.99.48)
+
+Rein zur Beobachtung — nichts davon ist an die evcc-Modus-Steuerung oder Ladepläne angebunden. Das Steckerprofil (`plug_window`) leitet zusätzlich die **typische Morgen-Abfahrt (Abstecken) je Wochentag** ab, und zwar nur für DIESES Fahrzeug (evcc `vehicleName`; ein anderes Fahrzeug am selben Ladepunkt gilt als abgesteckt).
+
+- **Erfassung:** Eine Flanke „abgesteckt“ legt einen Kandidaten an (Zeit = Beginn des Abgesteckt-Zustands, Genauigkeit ±15 s Poll). Bestätigt wird er erst, wenn das Fahrzeug 10 Minuten durchgehend abgesteckt blieb; Wiederanstecken davor verwirft ihn. Es zählt nur die **erste bestätigte Abfahrt des Kalendertags** und nur zwischen 04:00 und 12:00 Uhr Lokalzeit. Nächte ohne Anstecken und Tage ohne Morgen-Abstecken liefern **keine Messung** (nicht 0).
+- **Unsichere Zeiten:** Ist beim Erkennen der Flanke die Lücke zum vorigen erfolgreichen evcc-Poll größer als 3 Poll-Intervalle (evcc nicht erreichbar, HA-Neustart), wird der Eintrag mit `abfahrt_unsicher` markiert. Er bleibt in den Rohdaten, geht aber nicht in die Statistik.
+- **Urlaub:** Das Urlaub-Flag (`urlaub`) wird am Tageseintrag eingefroren; der Service `urlaub_seit` markiert Steckeinträge rückwirkend (es wird nichts gelöscht). Markierte Tage zählen nicht.
+- **Statistik je Wochentag** (Minuten seit Mitternacht; Uhrzeiten werden nie gemittelt): Median und MAD; Ausreißer ist `|t − Median| > max(3 × MAD, 45 Min)`; **typisch** = Median der Nicht-Ausreißer; **frühestens** = frühester Nicht-Ausreißer (ab 10 Werten das 10. Perzentil); **Konfidenz** = Anteil der Messungen innerhalb von 45 Minuten um den Median — unter 0,6 gilt der Wochentag als „uneinheitlich“ (keine Zeit), unter 4 gültigen Messungen als „noch nicht belastbar“ (keine Zeit). Die Rohdaten bleiben erhalten, Ausreißer werden nur gezählt.
+- **Fenster:** 12 Einträge je Wochentag für das Steckerprofil (`PLUG_WINDOW_ENTRIES`), unabhängig von den 8 der Nutzungsprofile. Die durchschnittliche Steckdauer wird wie bisher berechnet, jetzt über bis zu 12 Einträge. Einträge von vor 0.99.48 bleiben gültig, liefern aber keine Abfahrtsmessung.
+
+Grenzen: Bis eine Zeit erscheint, dauert es etwa 4 Wochen je Wochentag; es gibt **keine Rückfüllung** (das alte `letzter_disconnect` wird bei jeder Flanke überschrieben und ist nicht die Morgenabfahrt; evccs `/api/sessions` kennt nur Ladesitzungen, `finished` ist das Ladeende). Abstecken ist nicht exakt die Abfahrtszeit. Der Sensor heißt `morning_departure` ([Sensoren & Entitäten](Sensors-and-Entities-DE)), die Anzeige ist der Abschnitt „Typische Abfahrt“ in der Karte Steckerprofil ([Panel-Tour](Panel-Tour-DE)).
+
 ## Migration
 
 Bestehende Installationen wurden bei der Einführung nicht auf leer zurückgesetzt. Eine einmalige, idempotente Migration wandelt die alte Lebenszeit-Summe/-Zähler je Wochentag in einen einzelnen synthetischen Fenster-Eintrag um (datiert auf „gestern", damit er als Erstes verdrängt wird, sobald echte Daten hereinkommen) — der bisherige Schnitt bleibt als Tag 1 des neuen Fensters erhalten, statt zu verschwinden.
