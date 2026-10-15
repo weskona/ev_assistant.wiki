@@ -7,6 +7,7 @@
   - [Sensors & Entities](Sensors-and-Entities)
   - [Services](Services)
   - [Panel Tour](Panel-Tour)
+  - [How It Works (diagrams)](How-It-Works)
 - **Deep dives**
   - [Automatic evcc Mode Control](Automatic-evcc-Mode-Control)
   - [Charge Control: a Day in Diagrams](Charge-Control-Day-Walkthrough)
@@ -24,6 +25,7 @@
   - [Sensoren & Entitäten](Sensors-and-Entities-DE)
   - [Dienste](Services-DE)
   - [Panel-Rundgang](Panel-Tour-DE)
+  - [So funktioniert es (Diagramme)](How-It-Works-DE)
 - **Tiefere Einblicke**
   - [Automatische evcc-Modus-Steuerung](Automatic-evcc-Mode-Control-DE)
   - [Ladesteuerung: ein Tag in Diagrammen](Charge-Control-Day-Walkthrough-DE)

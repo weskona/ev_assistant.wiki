@@ -10,6 +10,7 @@ Die vollständige Dokumentation für EV Assistant lebt hier. Die [README](https:
 - **[Sensoren & Entitäten](Sensors-and-Entities-DE)** — jeder Sensor/Binärsensor dieser Integration, mit allen Attributen.
 - **[Dienste](Services-DE)** — jeder Service-Aufruf, mit Parametern.
 - **[Panel-Rundgang](Panel-Tour-DE)** — ein Tab-für-Tab-Rundgang durch das Seitenleisten-Panel/Dashboard.
+- **[So funktioniert es (Diagramme)](How-It-Works-DE)** — sieben Diagramme: Überblick, Lade- und Fahrterkennung, Nutzungsprofil, Kennzahlen, Speicherung und Panel.
 
 ## Tiefere Einblicke
 

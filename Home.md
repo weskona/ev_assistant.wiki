@@ -10,6 +10,7 @@ The full documentation for EV Assistant lives here. The [README](https://github.
 - **[Sensors & Entities](Sensors-and-Entities)** — every sensor/binary sensor this integration exposes, with all attributes.
 - **[Services](Services)** — every service call, with parameters.
 - **[Panel Tour](Panel-Tour)** — a tab-by-tab walkthrough of the sidebar panel/dashboard.
+- **[How It Works (diagrams)](How-It-Works)** — seven diagrams: overview, charge and trip detection, usage profile, key figures, storage and the panel.
 
 ## Deep dives
 
