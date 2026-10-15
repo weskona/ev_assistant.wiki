@@ -21,9 +21,11 @@ Both are built from the same weekday usage profile (a recency-weighted sliding w
 
 ```
 raw        = rest_heute + profile[tomorrow]
-min_kwh    = raw * (1 + buffer_pct / 100)
-target_kwh = raw * (1 + buffer_pct / 100)   # identical to min_kwh, see above
+min_kwh    = raw + buffer_km * consumption / 100
+target_kwh = raw + buffer_km * consumption / 100   # identical to min_kwh, see above
 ```
+
+(Since 0.99.52 the buffer is a fixed km surcharge, see [Buffer in km](#buffer-in-km); before it was `raw * (1 + buffer_pct / 100)`.)
 
 `rest_heute` is today's own remaining need — the weekday average, tapered down proportional to how much of today has already elapsed (`remaining_today_kwh()`), minus what's already been used today, minus today's forecasted PV surplus (`pv_forecast_today_remaining_entity`, net of the house's own remaining need if `home_consumption_entity` is configured).
 
@@ -44,7 +46,7 @@ With the carryover: leftover surplus `28.8 kWh` (32.5 minus the tiny bit today s
 
 **The second incident, later the same day, that led to shrinking the buffer to 1 day:** even with the carryover fixed, the car still charged from the grid overnight on a different evening — this time because the forecast fell just short (32.5 kWh forecasted vs. a 34.12 kWh two-day target), even though tomorrow's own need (12.68 kWh) was comfortably covered on its own. The shortfall was purely against the day-after's estimate. Since that day gets a fresh, more accurate forecast once it's actually next, pre-charging a full day early traded a small, still-uncertain gap for real, immediate grid usage — not a good trade. Hence the buffer window reduction described above.
 
-**A current, simple example:** usage profile says 8 kWh/day, buffer 20%, 45 kWh usable, 40% SoC (18 kWh) available. Required = 8 × 1.2 = 9.6 kWh → 18 kWh already covers it, so evcc gets `pv`.
+**A current, simple example:** usage profile says 8 kWh/day, buffer 30 km at 20 kWh/100 km (6 kWh), 45 kWh usable, 40% SoC (18 kWh) available. Required = 8 + 6 = 14 kWh → 18 kWh already covers it, so evcc gets `pv`.
 
 The `evcc_mode_control` sensor's `pv_ueberschuss_puffer_kwh` attribute shows exactly how much surplus was credited this way, so you can see this mechanism working (or not) on any given morning.
 
@@ -102,6 +104,29 @@ In priority order, roughly:
 5. The day-ahead `pv`/`now` baseline + PV-surplus carryover (above).
 6. The real-time override + economic cap (above), only ever `pv` → `minpv`.
 7. The opportunistic surplus target raise (`target_soc` → the maximum target SoC while real surplus is available and mode is already `pv`). Its on/off state is persisted for up to 15 minutes, so a reload of the integration (e.g. after changing the maximum target SoC) or a Home Assistant restart does not interrupt a running PV charge; after a longer outage it starts "inactive" again.
+
+## Buffer in km
+
+Since 0.99.52 the safety buffer is a **fixed surcharge in km** (option, default 30 km, 0–300), not a percentage. It is converted to kWh with the consumption currently in use (`verbrauch_kwh_100km`, i.e. the temperature band) and added to the need **after** the PV deduction, so it stays as a minimum reserve even on sunny days and is not reduced by the PV forecast. It applies to `min_kwh`, `target_kwh` and the "needed tomorrow" value ("charge before PV" included). With a fully PV-covered need `min_kwh` is therefore the buffer itself, not 0.
+
+- Resolution: runtime override (service `set_usage_profile_buffer_km`, `null` resets; the panel slider works in km with the kWh value below) before the option.
+- Unknown consumption: the old percentage (option/override, default 20 %) is the fallback; the attribute `puffer_art` (`km` | `prozent`) says which one applies. `puffer_km`, `puffer_kwh`, `puffer_prozent` are on `usage_profile_tomorrow` and `evcc_mode_control`.
+- Existing installations switch from a 20 % surcharge to 30 km (the km option has its own key). The stored percentage stays untouched.
+
+## Gentle top-up
+
+Since 0.99.53 (option, default on; off = exactly the previous behaviour) a base `now` from the decision above is softened as long as the minimum charge power still reaches the target in time. Everything else (need calculation, `determine_evcc_mode()`, weekly balancing, real-time PV override, surplus target raise, manual mode, vacation pause, charge plan) is unchanged; the softening sits directly after the base decision and only touches a `now`.
+
+- *Rest of today (net of PV) plus buffer* is the "sofort" part (never above `min_kwh`). If its shortfall cannot be charged at minimum power within 2 h (plus a 0.5 h reserve) the mode stays `now` (`sofort_zu_langsam`), otherwise `minpv` (`sofort_sanft`).
+- Otherwise, below `min_kwh`: sun up and enough time until the next departure → `pv` (`wartet_auf_sonnenuntergang`); after sunset → `minpv` (`nachladen_sanft`). If the minimum power would no longer make it until departure the gate opens early and it is `now` (`frist`). Example: 12 kWh at 1.4 kW with departure 05:30 → `now` from about 20:25.
+- Hold time: a `now` chosen because of `frist` or `sofort_zu_langsam` stays until the available energy reaches its threshold (no flapping at the boundary); it survives a restart and is cleared on pause, manual mode, vacation or an active charge plan.
+- Deadline = the next departure: `frueh_roh` of the weekday still ahead, without a reliable value the fallback time (option, default 06:00 — a reliable weekday value needs about 4 weeks of departures). Minimum power = minimum current × phases × 0.23 kW, phases = configured phases else 1 (lowest assumption).
+- **`min_soc` 0 in the softened case:** evcc's own Min-SoC charges at full power immediately, independent of the mode, so exactly then `min_soc = 0` is written. evcc's own safety net for an HA outage is weaker in that case.
+- No `sun.sun` → gentle charging (`minpv`), never `now` because of that.
+
+Attributes on `evcc_mode_control`: `nachladen_status`, `nachladen_grund`, `nachladen_ab`, `abfahrt_frist`, `frist_quelle`, `sofort_kwh`, `sofort_km`. The event log has `evcc_nachladen_status` on every status change. In the panel card a status line below "Mindestens bis morgen" shows e.g. "Nachladen ab Sonnenuntergang (ca. 18:40)", "Lädt sanft, fertig ca. 03:10" or "Dringend: Frist 06:30".
+
+Honest limits: gentle charging takes longer (4.8 kWh at 1.4 kW about 3.4 h); the minimum power is an estimate, re-evaluated every minute; before sunset nothing is charged from the grid for tomorrow unless the deadline is close.
 
 ## Example: notify when forced grid charging kicks in
 

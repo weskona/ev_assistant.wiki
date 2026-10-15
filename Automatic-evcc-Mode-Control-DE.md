@@ -21,9 +21,11 @@ Beide werden aus demselben Wochentags-Nutzungsprofil gebildet (ein recency-gewic
 
 ```
 roh        = rest_heute + profil[morgen]
-min_kwh    = roh * (1 + puffer_pct / 100)
-target_kwh = roh * (1 + puffer_pct / 100)   # identisch zu min_kwh, siehe oben
+min_kwh    = roh + puffer_km * verbrauch / 100
+target_kwh = roh + puffer_km * verbrauch / 100   # identisch zu min_kwh, siehe oben
 ```
+
+(Seit 0.99.52 ist der Puffer ein fester km-Zuschlag, siehe [Puffer in km](#puffer-in-km); vorher `roh * (1 + puffer_pct / 100)`.)
 
 `rest_heute` ist der heutige Rest-Eigenbedarf — der Wochentags-Schnitt, proportional zum bereits vergangenen Tagesanteil heruntergerechnet (`remaining_today_kwh()`), minus dem heute schon Verbrauchten, minus dem heute noch prognostizierten PV-Überschuss (`pv_forecast_today_remaining_entity`, netto nach dem Rest-Eigenbedarf des Hauses, falls `home_consumption_entity` konfiguriert ist).
 
@@ -44,7 +46,7 @@ Mit der Anrechnung: der übrige Überschuss `28,8 kWh` (32,5 minus dem kleinen h
 
 **Der zweite Vorfall, später am selben Tag, der zur Reduzierung des Puffers auf 1 Tag führte:** selbst mit behobener Anrechnung lud das Auto an einem anderen Abend trotzdem wieder aus dem Netz durch — diesmal weil die Prognose knapp nicht reichte (32,5 kWh prognostiziert gegen ein 34,12-kWh-Zwei-Tage-Ziel), obwohl der Bedarf von morgen selbst (12,68 kWh) für sich genommen bereits komfortabel gedeckt war. Der Fehlbetrag bestand rein gegen die Übermorgen-Schätzung. Da dieser Tag eine frischere, genauere Prognose bekommt, sobald er wirklich ansteht, tauschte das vorsorgliche Laden einen ganzen Tag zu früh eine kleine, noch unsichere Lücke gegen echten, sofortigen Netzverbrauch — kein guter Tausch. Daher die oben beschriebene Reduzierung des Puffer-Fensters.
 
-**Ein aktuelles, einfaches Beispiel:** Nutzungsprofil sagt 8 kWh/Tag, Puffer 20 %, 45 kWh nutzbar, 40 % SoC (18 kWh) verfügbar. Benötigt = 8 × 1,2 = 9,6 kWh → 18 kWh decken das bereits, evcc bekommt also `pv`.
+**Ein aktuelles, einfaches Beispiel:** Nutzungsprofil sagt 8 kWh/Tag, Puffer 30 km bei 20 kWh/100 km (6 kWh), 45 kWh nutzbar, 40 % SoC (18 kWh) verfügbar. Benötigt = 8 + 6 = 14 kWh → 18 kWh decken das bereits, evcc bekommt also `pv`.
 
 Das Attribut `pv_ueberschuss_puffer_kwh` am `evcc_mode_control`-Sensor zeigt genau, wie viel Überschuss so angerechnet wurde — damit lässt sich dieser Mechanismus an jedem Morgen live nachvollziehen.
 
@@ -102,6 +104,29 @@ In ungefährer Prioritätsreihenfolge:
 5. Die `pv`/`now`-Tages-Basis-Entscheidung + PV-Überschuss-Anrechnung (oben).
 6. Die Echtzeit-Übersteuerung + wirtschaftliche Kappung (oben), immer nur `pv` → `minpv`.
 7. Die Überschuss-Zielanhebung (`target_soc` → maximales Ziel-SoC, solange echter Überschuss anliegt und der Modus schon `pv` ist). Ihr Zustand wird bis zu 15 Minuten lang gespeichert, damit ein Reload der Integration (z. B. nach Änderung des maximalen Ziel-SoC) oder ein Home-Assistant-Neustart eine laufende PV-Ladung nicht unterbricht; nach längerem Ausfall startet sie wieder "inaktiv".
+
+## Puffer in km
+
+Seit 0.99.52 ist der Sicherheitspuffer ein **fester Zuschlag in km** (Option, Standard 30 km, 0–300), keine Prozentzahl mehr. Er wird mit dem aktuell genutzten Verbrauch (`verbrauch_kwh_100km`, also dem Temperaturband) in kWh umgerechnet und **nach** dem PV-Abzug auf den Bedarf aufgeschlagen. Er bleibt damit als Mindestreserve auch an sonnigen Tagen erhalten und wird nicht von der PV-Prognose gekürzt. Er gilt für `min_kwh`, `target_kwh` und den Wert „morgen benötigt" (also auch „Laden vor PV"). Ist der Bedarf komplett durch PV gedeckt, ist `min_kwh` deshalb der Puffer selbst und nicht 0.
+
+- Auflösung: Laufzeit-Override (Service `set_usage_profile_buffer_km`, `null` setzt zurück; der Panel-Regler arbeitet in km, die kWh stehen darunter) vor der Option.
+- Unbekannter Verbrauch: Rückfall auf den alten Prozentwert (Option/Override, Standard 20 %); das Attribut `puffer_art` (`km` | `prozent`) zeigt, was gilt. `puffer_km`, `puffer_kwh`, `puffer_prozent` stehen an `usage_profile_tomorrow` und `evcc_mode_control`.
+- Bestehende Installationen wechseln von 20 % Aufschlag auf 30 km (die km-Option hat einen eigenen Schlüssel). Der gespeicherte Prozentwert bleibt unberührt.
+
+## Sanftes Nachladen
+
+Seit 0.99.53 (Option, Standard an; aus = exakt das bisherige Verhalten) wird ein `now` aus der Basis-Entscheidung oben entschärft, solange die Mindestladeleistung das Ziel noch rechtzeitig schafft. Alles andere (Bedarfsrechnung, `determine_evcc_mode()`, Wochen-Balancing, Echtzeit-PV-Override, Überschuss-Zielanhebung, manueller Modus, Urlaub-Pause, Ladeplan) bleibt unverändert; die Entschärfung sitzt direkt nach der Basis-Entscheidung und fasst nur ein `now` an.
+
+- *Rest heute (netto PV) plus Puffer* ist der „sofort"-Teil (nie über `min_kwh`). Schafft die Mindestleistung dessen Rückstand nicht innerhalb von 2 h (plus 0,5 h Reserve), bleibt es `now` (`sofort_zu_langsam`), sonst `minpv` (`sofort_sanft`).
+- Sonst, unter `min_kwh`: Sonne oben und genug Zeit bis zur nächsten Abfahrt → `pv` (`wartet_auf_sonnenuntergang`); nach Sonnenuntergang → `minpv` (`nachladen_sanft`). Schafft die Mindestleistung es bis zur Abfahrt nicht mehr, öffnet das Tor früher und es wird `now` (`frist`). Beispiel: 12 kWh bei 1,4 kW mit Abfahrt 05:30 → `now` ab etwa 20:25.
+- Haltezeit: Ein `now` wegen `frist` oder `sofort_zu_langsam` bleibt, bis die verfügbare Energie seine Schwelle erreicht (kein Flattern an der Grenze); sie überlebt einen Neustart und wird bei Pause, manuellem Modus, Urlaub oder aktivem Ladeplan gelöscht.
+- Frist = nächste Abfahrt: `frueh_roh` des Wochentags, der noch bevorsteht, ohne belastbaren Wert die Rückfallzeit (Option, Standard 06:00 — ein belastbarer Wochentagswert braucht etwa 4 Wochen Abfahrten). Mindestleistung = Mindeststrom × Phasen × 0,23 kW, Phasen = konfigurierte Phasen, sonst 1 (niedrigste Annahme).
+- **`min_soc` 0 im entschärften Fall:** evccs eigener Min-SoC lädt unabhängig vom Modus sofort mit voller Leistung, deshalb wird genau dann `min_soc = 0` geschrieben. evccs eigenes Sicherheitsnetz bei einem HA-Ausfall ist in diesem Fall schwächer.
+- Ohne `sun.sun` wird sanft geladen (`minpv`), nie `now` deswegen.
+
+Attribute an `evcc_mode_control`: `nachladen_status`, `nachladen_grund`, `nachladen_ab`, `abfahrt_frist`, `frist_quelle`, `sofort_kwh`, `sofort_km`. Das Event-Log hat `evcc_nachladen_status` bei jedem Statuswechsel. In der Panel-Karte zeigt eine Statuszeile unter „Mindestens bis morgen" z. B. „Nachladen ab Sonnenuntergang (ca. 18:40)", „Lädt sanft, fertig ca. 03:10" oder „Dringend: Frist 06:30".
+
+Ehrliche Grenzen: Sanftes Laden dauert länger (4,8 kWh bei 1,4 kW etwa 3,4 h); die Mindestleistung ist eine Schätzung, die jede Minute neu bewertet wird; vor Sonnenuntergang wird für morgen nichts aus dem Netz geladen, außer die Frist rückt nah.
 
 ## Beispiel: Benachrichtigung bei erzwungenem Netzladen
 
