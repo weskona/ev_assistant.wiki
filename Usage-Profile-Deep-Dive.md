@@ -42,7 +42,7 @@ A day correctly excluded as vacation (`urlaub_entity` active) simply never gets 
 
 ## Typical morning departure (0.99.48)
 
-Observation only — nothing here is wired into the evcc mode control or charge plans. The plug profile (`plug_window`) additionally derives the **typical morning departure (unplugging) per weekday**, for THIS vehicle only (evcc `vehicleName`; another vehicle on the same loadpoint counts as unplugged).
+Since 0.99.53 the earliest departure (`frueh_roh`) is the deadline for the [gentle top-up](Automatic-evcc-Mode-Control#gentle-top-up); without a reliable value the fallback departure time applies. Nothing here is wired into charge plans. The plug profile (`plug_window`) additionally derives the **typical morning departure (unplugging) per weekday**, for THIS vehicle only (evcc `vehicleName`; another vehicle on the same loadpoint counts as unplugged).
 
 - **Capture:** an unplugged edge creates a candidate (time = start of the unplugged state, ±15 s poll accuracy). It is confirmed only after the vehicle stayed unplugged for 10 minutes; re-plugging earlier discards it. Only the **first confirmed departure of the calendar day** counts, and only between 04:00 and 12:00 local time. Nights without plugging in and days without a morning unplug give **no measurement** (not 0).
 - **Uncertain times:** if the gap to the previous successful evcc poll is larger than 3 poll intervals (evcc unreachable, Home Assistant restart) when the edge is detected, the entry is flagged `abfahrt_unsicher`. It stays in the raw data but is not used for the statistics.

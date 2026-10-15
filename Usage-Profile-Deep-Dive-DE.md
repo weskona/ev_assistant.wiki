@@ -40,7 +40,7 @@ Ein korrekt als Urlaub ausgeschlossener Tag (`urlaub_entity` aktiv) bekommt gar 
 
 ## Typische Morgen-Abfahrt (0.99.48)
 
-Rein zur Beobachtung — nichts davon ist an die evcc-Modus-Steuerung oder Ladepläne angebunden. Das Steckerprofil (`plug_window`) leitet zusätzlich die **typische Morgen-Abfahrt (Abstecken) je Wochentag** ab, und zwar nur für DIESES Fahrzeug (evcc `vehicleName`; ein anderes Fahrzeug am selben Ladepunkt gilt als abgesteckt).
+Seit 0.99.53 ist die früheste Abfahrt (`frueh_roh`) die Frist für das [sanfte Nachladen](Automatic-evcc-Mode-Control-DE#sanftes-nachladen); ohne belastbaren Wert gilt die Rückfall-Abfahrtszeit. Mit Ladeplänen ist nichts davon verbunden. Das Steckerprofil (`plug_window`) leitet zusätzlich die **typische Morgen-Abfahrt (Abstecken) je Wochentag** ab, und zwar nur für DIESES Fahrzeug (evcc `vehicleName`; ein anderes Fahrzeug am selben Ladepunkt gilt als abgesteckt).
 
 - **Erfassung:** Eine Flanke „abgesteckt“ legt einen Kandidaten an (Zeit = Beginn des Abgesteckt-Zustands, Genauigkeit ±15 s Poll). Bestätigt wird er erst, wenn das Fahrzeug 10 Minuten durchgehend abgesteckt blieb; Wiederanstecken davor verwirft ihn. Es zählt nur die **erste bestätigte Abfahrt des Kalendertags** und nur zwischen 04:00 und 12:00 Uhr Lokalzeit. Nächte ohne Anstecken und Tage ohne Morgen-Abstecken liefern **keine Messung** (nicht 0).
 - **Unsichere Zeiten:** Ist beim Erkennen der Flanke die Lücke zum vorigen erfolgreichen evcc-Poll größer als 3 Poll-Intervalle (evcc nicht erreichbar, HA-Neustart), wird der Eintrag mit `abfahrt_unsicher` markiert. Er bleibt in den Rohdaten, geht aber nicht in die Statistik.
