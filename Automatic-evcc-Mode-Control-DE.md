@@ -4,6 +4,8 @@
 
 Diese Seite ist die vollständige Erklärung dessen, was `evcc_mode_control_enabled` tut, Schritt für Schritt mit durchgerechneten Beispielen — die [Konfiguration](Configuration-DE)-Seite und die Einträge `evcc_mode_control`/`evcc_charge_plan` auf [Sensoren & Entitäten](Sensors-and-Entities-DE) decken nur die Kurzreferenz ab. Diese Seite erklärt, *warum* an einem bestimmten Tag ein bestimmter Modus gewählt wurde.
 
+> **Bildhafter Rundgang:** [Ladesteuerung: ein Tag in Diagrammen](Charge-Control-Day-Walkthrough-DE) zeigt dieselbe Logik als Zeitleisten.
+
 ## Die Tages-Basis-Entscheidung
 
 `engine.determine_evcc_mode(available_kwh, min_kwh, target_kwh)` ist ein reiner Vergleich:

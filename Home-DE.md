@@ -14,6 +14,7 @@ Die vollständige Dokumentation für EV Assistant lebt hier. Die [README](https:
 ## Tiefere Einblicke
 
 - **[Automatische evcc-Modus-Steuerung](Automatic-evcc-Mode-Control-DE)** — wie die `pv`/`now`-Tages-Basis-Entscheidung, die PV-Überschuss-Anrechnung, die Echtzeit-Übersteuerung samt wirtschaftlicher Kappung, die Speicher-Priorität und der Ladeplan zusammenspielen, mit durchgerechneten Beispielen.
+- **[Ladesteuerung: ein Tag in Diagrammen](Charge-Control-Day-Walkthrough-DE)** — dieselbe Logik als Zeitleisten: ein Diagramm je Situation, mit allen Moduswechseln.
 - **[Fremdladungserkennung](External-Charge-Detection-Deep-Dive-DE)** — die exakte Zustandsmaschine hinter `ChargeDetector`: Sitzung starten/beenden, der Rekuperations-Schutz, das Zusammenführen fälschlich aufgeteilter Sitzungen und die Plausibilitätsprüfungen.
 - **[Nutzungsprofil & Recency-Weighting](Usage-Profile-Deep-Dive-DE)** — Live-SoC-Ratchet vs. Fahrtenbuch, das gleitende 8-Tage-Fenster-Modell, Urlaubs-Ausschluss und die Migration bestehender Installationen.
 - **[Anleitung: Panel anpassen](Panel-Customization-Guide-DE)** — eine praktische Anleitung zur Karten-Auswahl, Drag & Drop und Größenänderung im Beta-Panel.

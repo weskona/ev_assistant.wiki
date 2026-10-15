@@ -9,6 +9,7 @@
   - [Panel Tour](Panel-Tour)
 - **Deep dives**
   - [Automatic evcc Mode Control](Automatic-evcc-Mode-Control)
+  - [Charge Control: a Day in Diagrams](Charge-Control-Day-Walkthrough)
   - [External Charge Detection](External-Charge-Detection-Deep-Dive)
   - [Usage Profile & Recency-Weighting](Usage-Profile-Deep-Dive)
   - [Panel Customization Guide](Panel-Customization-Guide)
@@ -25,6 +26,7 @@
   - [Panel-Rundgang](Panel-Tour-DE)
 - **Tiefere Einblicke**
   - [Automatische evcc-Modus-Steuerung](Automatic-evcc-Mode-Control-DE)
+  - [Ladesteuerung: ein Tag in Diagrammen](Charge-Control-Day-Walkthrough-DE)
   - [Fremdladungserkennung](External-Charge-Detection-Deep-Dive-DE)
   - [Nutzungsprofil & Recency-Weighting](Usage-Profile-Deep-Dive-DE)
   - [Anleitung: Panel anpassen](Panel-Customization-Guide-DE)

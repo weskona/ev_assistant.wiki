@@ -14,6 +14,7 @@ The full documentation for EV Assistant lives here. The [README](https://github.
 ## Deep dives
 
 - **[Automatic evcc Mode Control](Automatic-evcc-Mode-Control)** — how the day-ahead `pv`/`now` decision, the PV-surplus carryover, the real-time override, its economic cap, the home-battery priority, and the charge plan all fit together, with worked examples.
+- **[Charge Control: a Day in Diagrams](Charge-Control-Day-Walkthrough)** — the same logic as timelines: one diagram per situation, with all mode changes.
 - **[External Charge Detection](External-Charge-Detection-Deep-Dive)** — the exact state machine behind `ChargeDetector`: starting/ending a session, the regen-braking guard, merging a falsely split session, and the plausibility checks.
 - **[Usage Profile & Recency-Weighting](Usage-Profile-Deep-Dive)** — the live-SoC ratchet vs. the trip log, the 8-day sliding window model, vacation exclusion, and the migration for existing installs.
 - **[Panel Customization Guide](Panel-Customization-Guide)** — a practical walkthrough of the Beta panel's card selection, drag-and-drop reordering, and sizing.
