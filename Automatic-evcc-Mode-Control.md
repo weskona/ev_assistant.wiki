@@ -58,7 +58,7 @@ The day-ahead baseline above is recomputed roughly once a minute — intentional
 
 - Surplus below `wallbox_min_power_w` (default 1380 W = 6 A × 230 V) but still positive → in pure `pv` mode the wallbox wouldn't draw anything at all (an EV charger can't modulate below its minimum current), so the surplus would just be exported. The override upgrades to `minpv` so it gets used, topped up with a bit of grid power to reach the minimum.
 - A 100 W hysteresis band prevents flapping once it's in `minpv`: it only drops back to `pv` once surplus clears the threshold by that margin.
-- **Two protection conditions (since 0.99.54):** the step-up only happens with real PV generation (evcc `pvPower` > 0 W) and a surplus of at least **15 %** of `wallbox_min_power_w` (210 W at 1400 W). Tiny surpluses at dusk or at night (balance noise of a few watts) are fed in instead of being topped up with grid power. Once in `minpv`, it stays until the surplus falls below that threshold minus the 100 W band. Without a PV measurement in evcc (`pvPower` missing) only the minimum share applies. The economic cap below still applies in addition; the stricter condition wins.
+- **Two protection conditions (since 0.99.55):** the step-up only happens with real PV generation (evcc `pvPower` > 0 W) and a surplus of at least **15 %** of `wallbox_min_power_w` (210 W at 1400 W). Tiny surpluses at dusk or at night (balance noise of a few watts) are fed in instead of being topped up with grid power. Once in `minpv`, it stays until the surplus falls below that threshold minus the 100 W band. Without a PV measurement in evcc (`pvPower` missing) only the minimum share applies. The economic cap below still applies in addition; the stricter condition wins.
 
 ### The economic cap
 
