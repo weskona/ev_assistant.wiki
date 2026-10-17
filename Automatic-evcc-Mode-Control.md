@@ -58,6 +58,7 @@ The day-ahead baseline above is recomputed roughly once a minute — intentional
 
 - Surplus below `wallbox_min_power_w` (default 1380 W = 6 A × 230 V) but still positive → in pure `pv` mode the wallbox wouldn't draw anything at all (an EV charger can't modulate below its minimum current), so the surplus would just be exported. The override upgrades to `minpv` so it gets used, topped up with a bit of grid power to reach the minimum.
 - A 100 W hysteresis band prevents flapping once it's in `minpv`: it only drops back to `pv` once surplus clears the threshold by that margin.
+- **Two protection conditions (since 0.99.54):** the step-up only happens with real PV generation (evcc `pvPower` > 0 W) and a surplus of at least **15 %** of `wallbox_min_power_w` (210 W at 1400 W). Tiny surpluses at dusk or at night (balance noise of a few watts) are fed in instead of being topped up with grid power. Once in `minpv`, it stays until the surplus falls below that threshold minus the 100 W band. Without a PV measurement in evcc (`pvPower` missing) only the minimum share applies. The economic cap below still applies in addition; the stricter condition wins.
 
 ### The economic cap
 
@@ -105,7 +106,7 @@ In priority order, roughly:
 4. **An active charge plan** (`set_evcc_charge_plan`) — the automatic control steps back entirely; evcc's own tariff-/PV-optimized planning takes over.
 5. The day-ahead `pv`/`now` baseline + PV-surplus carryover (above).
 6. The real-time override + economic cap (above), only ever `pv` → `minpv`.
-7. The opportunistic surplus target raise (`target_soc` → the maximum target SoC while real surplus is available and mode is already `pv`). Its on/off state is persisted for up to 15 minutes, so a reload of the integration (e.g. after changing the maximum target SoC) or a Home Assistant restart does not interrupt a running PV charge; after a longer outage it starts "inactive" again.
+7. The opportunistic surplus target raise (`target_soc` → the maximum target SoC while real surplus is available and mode is already `pv`). **Since 0.99.56, in base mode `pv` the written target is always the maximum target SoC** (a higher balancing target wins); `min_soc` is only rewritten when it changes by at least 5 percentage points. The behaviour described next (holding through clouds) is therefore part of this rule. It switches on after 5 minutes of continuous surplus and real PV power. Since 0.99.56 it then **stays on through clouds** (surplus ≤ 0) as long as the base mode is `pv` and real PV power is present — in `pv` mode evcc does not charge without surplus anyway, and lowering the target would only stop a running charge. It switches off after 5 minutes without PV power, immediately at sunset (sun below the horizon) or as soon as the base mode is no longer `pv`. The change is logged as `ziel_anhebung_geaendert` with the reason (`ueberschuss_da`, `pv_weg`, `sonne_unten`, `modus_nicht_pv`). A small remaining risk at dusk now only exists with a surplus of at least 15 % of the wallbox minimum power (real-time override protection). Its on/off state is persisted for up to 15 minutes, so a reload of the integration (e.g. after changing the maximum target SoC) or a Home Assistant restart does not interrupt a running PV charge; after a longer outage it starts "inactive" again.
 
 ## Buffer in km
 
