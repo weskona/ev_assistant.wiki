@@ -4,6 +4,8 @@
 
 EV Assistant registers a **sidebar panel** automatically — no extra setup beyond the integration itself. If you have more than one vehicle (i.e. more than one EV Assistant integration instance), a vehicle switcher appears in its own row above the tab bar; every tab shows the currently selected vehicle's data. With only one vehicle configured, the switcher is hidden entirely.
 
+> Since 0.99.59 there is a second panel, [EV Assistant Glow](#ev-assistant-glow-panel-since-09959); the tabs below describe the classic panel.
+
 ## Overview (Beta) tab
 
 The main dashboard tab, built entirely from already-existing sensors/attributes (no new calculations): a hero card for this month's cost so far (with last month's total, once known) next to a vehicle SoC row, a wallbox status card (always the same layout regardless of state — charging/connected/not connected — showing the live or last-session solar/grid split, mode, and min-/target-SoC limits), a KPI row (EUR/100 km, savings vs. combustion, CO2 saved), and — as horizontal proportion bars instead of tables — a combustion-car comparison and a charging-location breakdown. Mode-adaptive: in **Away only** [charging mode](Configuration) the wallbox card and vehicle SoC row are replaced by the last confirmed external charge (no wallbox in that mode), and the location breakdown is an AC/DC split of external charging only (marked as an estimate — see the `charging_location_breakdown` sensor). Cards/rows for values that don't apply are omitted entirely rather than shown empty or as 0. *A multi-month spending history (bar chart of completed past months) is a planned addition — the underlying data exists but isn't aggregated into a series yet, see the CHANGELOG.*
@@ -71,3 +73,13 @@ Home for cross-cutting, less-frequently-used actions. **Fahrzeugbild** (top card
 **Datensicherung**: "Backup erstellen" downloads the complete persistent data (trip log, charge history, charging cards, maintenance plan, all "since setup" anchors, event log — but never the configuration) as a JSON file (see `export_backup` on [Services](Services)). "Datei auswählen…" picks a previously downloaded backup file back up (read entirely client-side, never actually uploaded anywhere but into the service call) — once it looks like a valid backup, a form appears requiring "WIEDERHERSTELLEN" to be typed exactly before the restore button enables, since this replaces literally everything (see `restore_backup` on [Services](Services)). A safety backup of the current state is taken automatically first, and the integration reloads right after.
 
 **Sichtbare Tabs**: checkboxes to hide Leasing, Ladekarten and/or Wartung from the tab bar if you don't use them (see `set_hidden_tabs` on [Services](Services)) — the Leasing checkbox only appears at all once a leasing contract is configured, since it's already hidden on its own otherwise (see the Leasing tab above). If the tab you're currently on gets hidden, the panel switches to Übersicht (Beta).
+
+## EV Assistant Glow panel (since 0.99.59)
+
+A **second sidebar entry, "EV Assistant Glow"** (`/ev-assistant-glow`, icon `mdi:flare`), is registered next to the classic panel; the classic panel stays unchanged. It embeds the Glow card (`mg-car-dashboard`) from [deepblue120/glow-dashboard](https://github.com/deepblue120/glow-dashboard).
+
+- **Configuration:** the panel hands its configuration (vehicle selection, entities, config entry, evcc vehicle name) to the card, together with `api_version` (currently `1`). The card compares it with the version it expects and warns on a mismatch.
+- **Language (card v3.5.29 and later):** the card follows the Home Assistant user language (`hass.locale.language`): `en…` shows English, everything else German, so nothing changes for existing users. The classic panel is still German only.
+- **Font:** the card bundles its font ("Outfit"); it makes no request to Google Fonts and looks the same without internet access.
+- **Card copy:** the integration ships the card file. The version is in `frontend/GLOW_VERSION` (`v3.5.29` in 0.99.60); the file is synchronized from glow-dashboard and never edited in this repository (see [Architecture and Contributing](Architecture-and-Contributing)).
+- **If it does not appear:** the log shows "EV Assistant Glow-Panel konnte nicht registriert werden"; the classic panel keeps working either way.

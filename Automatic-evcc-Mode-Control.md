@@ -54,11 +54,12 @@ The `evcc_mode_control` sensor's `pv_ueberschuss_puffer_kwh` attribute shows exa
 
 ## The real-time layer: catching small surplus
 
-The day-ahead baseline above is recomputed roughly once a minute — intentionally slow, day-scale logic. On top of it, a faster layer reacts to the *current* PV surplus (site PV minus grid export) and can upgrade `pv` → `minpv` in real time (never the other direction):
+The day-ahead baseline above is recomputed roughly once a minute — intentionally slow, day-scale logic. On top of it, a faster layer reacts to the *current* PV surplus (grid export, capped at the real PV generation since 0.99.60) and can upgrade `pv` → `minpv` in real time (never the other direction):
 
 - Surplus below `wallbox_min_power_w` (default 1380 W = 6 A × 230 V) but still positive → in pure `pv` mode the wallbox wouldn't draw anything at all (an EV charger can't modulate below its minimum current), so the surplus would just be exported. The override upgrades to `minpv` so it gets used, topped up with a bit of grid power to reach the minimum.
 - A 100 W hysteresis band prevents flapping once it's in `minpv`: it only drops back to `pv` once surplus clears the threshold by that margin.
 - **Two protection conditions (since 0.99.55):** the step-up only happens with real PV generation (evcc `pvPower` > 0 W) and a surplus of at least **15 %** of `wallbox_min_power_w` (210 W at 1400 W). Tiny surpluses at dusk or at night (balance noise of a few watts) are fed in instead of being topped up with grid power. Once in `minpv`, it stays until the surplus falls below that threshold minus the 100 W band. Without a PV measurement in evcc (`pvPower` missing) only the minimum share applies. The economic cap below still applies in addition; the stricter condition wins.
+- **Battery export is not PV surplus (since 0.99.60):** the surplus is derived from the grid power, which also contains energy the house battery exports. It is therefore capped at the real PV generation (`min(surplus, pvPower)`) before the checks above and before the economic cap. Example: 700 W export with only 38 W PV (dusk, the battery discharges more than the house needs) counts as 38 W and never raises `pv` to `minpv`. Before the cap, such export started short charging bursts from battery and grid. Without a PV measurement nothing is capped.
 
 ### The economic cap
 

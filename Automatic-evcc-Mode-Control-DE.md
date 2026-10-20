@@ -54,11 +54,12 @@ Das Attribut `pv_ueberschuss_puffer_kwh` am `evcc_mode_control`-Sensor zeigt gen
 
 ## Die Echtzeit-Ebene: kleinen Überschuss einfangen
 
-Die Tages-Basis-Entscheidung oben wird etwa minütlich neu berechnet — bewusst träge, Tages-Ebene. Darüber liegt eine schnellere Ebene, die auf den AKTUELLEN PV-Überschuss reagiert (Site-PV minus Netzeinspeisung) und `pv` in Echtzeit auf `minpv` hochstufen kann (niemals umgekehrt):
+Die Tages-Basis-Entscheidung oben wird etwa minütlich neu berechnet — bewusst träge, Tages-Ebene. Darüber liegt eine schnellere Ebene, die auf den AKTUELLEN PV-Überschuss reagiert (Netzeinspeisung, seit 0.99.60 auf die echte PV-Erzeugung gedeckelt) und `pv` in Echtzeit auf `minpv` hochstufen kann (niemals umgekehrt):
 
 - Überschuss unter `wallbox_min_power_w` (Standard 1380 W = 6 A × 230 V), aber noch positiv → im reinen `pv`-Modus würde die Wallbox gar nichts ziehen (ein Ladegerät kann nicht unterhalb seines Mindeststroms modulieren), der Überschuss ginge also einfach in die Einspeisung. Die Übersteuerung hebt auf `minpv` an, damit er genutzt wird, ergänzt um einen kleinen Netz-Zuschuss bis zur Mindestleistung.
 - Eine 100-W-Hysterese verhindert Flattern, sobald `minpv` aktiv ist: Rücksprung auf `pv` erst, wenn der Überschuss die Schwelle um diese Marge übersteigt.
 - **Zwei Schutzbedingungen (seit 0.99.55):** Hochgestuft wird nur bei echter PV-Erzeugung (evcc `pvPower` > 0 W) und einem Überschuss von mindestens **15 %** von `wallbox_min_power_w` (210 W bei 1400 W). Winzige Überschüsse in der Dämmerung oder nachts (Bilanzrauschen von wenigen Watt) werden eingespeist statt mit Netzstrom aufgefüllt. Einmal in `minpv`, bleibt es, bis der Überschuss unter diese Schwelle minus das 100-W-Band fällt. Ohne PV-Messung in evcc (`pvPower` fehlt) gilt nur der Mindestanteil. Die wirtschaftliche Kappung unten gilt zusätzlich; die strengere Bedingung gewinnt.
+- **Speicherexport ist kein PV-Überschuss (seit 0.99.60):** Der Überschuss wird aus der Netzleistung abgeleitet, die auch Energie enthält, die der Hausspeicher ins Netz exportiert. Er wird deshalb vor den obigen Prüfungen und vor der wirtschaftlichen Kappung auf die echte PV-Erzeugung gedeckelt (`min(Überschuss, pvPower)`). Beispiel: 700 W Export bei nur 38 W PV (Dämmerung, der Speicher entlädt mehr, als das Haus braucht) zählt als 38 W und stuft `pv` nie auf `minpv` hoch. Vor der Deckelung löste solcher Export kurze Ladeschübe aus Speicher und Netz aus. Ohne PV-Messung wird nichts gedeckelt.
 
 ### Die wirtschaftliche Kappung
 
