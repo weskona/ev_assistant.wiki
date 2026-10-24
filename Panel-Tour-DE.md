@@ -4,7 +4,7 @@
 
 EV Assistant registriert automatisch ein **Seitenleisten-Panel** — keine zusätzliche Einrichtung über die Integration selbst hinaus erforderlich. Sind mehrere Fahrzeuge (d.h. mehrere EV-Assistant-Integrationsinstanzen) angelegt, erscheint eine Fahrzeugauswahl in einer eigenen Zeile über der Tab-Leiste; jeder Tab zeigt dann die Daten des aktuell gewählten Fahrzeugs. Bei nur einem Fahrzeug bleibt die Auswahl komplett ausgeblendet.
 
-> Seit 0.99.59 gibt es ein zweites Panel, [EV Assistant Glow](#panel-ev-assistant-glow-seit-09959); die Tabs unten beschreiben das klassische Panel.
+> Seit 0.99.67 ist das **Glow-Panel „EV Assistant“** das Haupt-Panel, siehe [der Abschnitt am Ende](#panel-ev-assistant-glow-haupt-panel-seit-09967). Die Tabs unten beschreiben das **klassische Panel** „EV Assistant (klassisch)“, das in einem späteren Release entfällt.
 
 ## Tab „Übersicht (Beta)"
 
@@ -74,12 +74,20 @@ Sammelstelle für übergreifende, selten genutzte Aktionen. **Fahrzeugbild** (ob
 
 **Sichtbare Tabs**: Checkboxen, um Leasing, Ladekarten und/oder Wartung aus der Tab-Leiste auszublenden, falls ungenutzt (siehe `set_hidden_tabs` bei [Services](Services-DE)) — die Leasing-Checkbox erscheint nur, wenn überhaupt ein Leasing-Vertrag konfiguriert ist, da er sonst schon von selbst ausgeblendet ist (siehe Leasing-Tab oben). Wird der gerade offene Tab dabei ausgeblendet, wechselt das Panel automatisch zu Übersicht (Beta).
 
-## Panel „EV Assistant Glow" (seit 0.99.59)
+## Panel „EV Assistant“ (Glow, Haupt-Panel seit 0.99.67)
 
-Neben dem klassischen Panel wird ein **zweiter Seitenleisten-Eintrag „EV Assistant Glow"** angelegt (`/ev-assistant-glow`, Symbol `mdi:flare`); das klassische Panel bleibt unverändert. Er bettet die Glow-Karte (`mg-car-dashboard`) aus [deepblue120/glow-dashboard](https://github.com/deepblue120/glow-dashboard) ein.
+Der Seitenleisten-Eintrag **„EV Assistant“** (`/ev-assistant-glow`, Symbol `mdi:ev-station`) ist seit 0.99.67 das **Haupt-Panel** und steht als erster Eintrag in der Seitenleiste (Home Assistant sortiert die Einträge nach Titel; du kannst sie selbst umordnen). Er zeigt die Glow-Karte (`mg-car-dashboard`) aus [deepblue120/glow-dashboard](https://github.com/deepblue120/glow-dashboard). Das **klassische Panel** (`/ev-assistant`, die oben beschriebenen Tabs) gibt es weiterhin als „EV Assistant (klassisch)“, es zeigt einen Hinweis, dass es in einem späteren Release entfällt, und die URLs beider Panels bleiben unverändert.
 
+Die Karte hat vier Seiten:
+- **Übersicht** — das Fahrzeug mit SoC und Status, Live-Werte, das **Lademanagement** (Modus, Ladestrom, Mindestladung, Ladeplan, Vollladung, Mindest-PV-Anteil und die automatische Modus-Steuerung, siehe [Automatische evcc-Modus-/SoC-Steuerung](Automatic-evcc-Mode-Control-DE)), das Fahrtenbuch, die Ladehistorie, Leasing und der Verbrauch.
+- **Profil & Analyse** — das Nutzungsprofil je Wochentag, der Bedarf für morgen und die typische Abfahrt (siehe [Nutzungsprofil im Detail](Usage-Profile-Deep-Dive-DE)) sowie Auswertungen zu deinem Verbrauch.
+- **Laden & Kosten** — die Ladungen eines gewählten Zeitraums mit Summen und Vergleich zum Vorzeitraum und die Autarkie mit der Ersparnis beim Heimladen.
+- **Einstellungen** — Wartung, Ladekarten, Urlaub (auch rückwirkend), Fahrzeugbild, Datensicherung (Sicherung und Wiederherstellung, Fahrtenbuch mit CSV-/JSON-Export und -Import, Zurücksetzen der „seit Einrichtung“-Kennzahlen) und das **Ereignisprotokoll** (Download und Live-Ansicht).
+
+Einzelheiten:
 - **Konfiguration:** Das Panel reicht seine Konfiguration (Fahrzeugauswahl, Entitäten, Config-Entry, evcc-Fahrzeugname) zusammen mit `api_version` (derzeit `1`) an die Karte weiter. Die Karte vergleicht sie mit der erwarteten Version und warnt bei Abweichung.
-- **Sprache (Karte ab v3.5.29):** Die Karte folgt der Home-Assistant-Benutzersprache (`hass.locale.language`): `en…` zeigt Englisch, alles andere Deutsch, für bestehende Nutzer ändert sich also nichts. Das klassische Panel ist weiterhin nur Deutsch.
-- **Schrift:** Die Karte bringt ihre Schrift („Outfit") selbst mit, es gibt keine Anfrage an Google Fonts, und sie sieht auch ohne Internet gleich aus.
-- **Kartenkopie:** Die Integration liefert die Kartendatei mit. Die Version steht in `frontend/GLOW_VERSION` (`v3.5.29` in 0.99.60); die Datei wird aus glow-dashboard synchronisiert und in diesem Repository nie von Hand geändert (siehe [Architektur und Mitwirken](Architecture-and-Contributing-DE)).
-- **Falls es nicht erscheint:** Im Log steht „EV Assistant Glow-Panel konnte nicht registriert werden"; das klassische Panel läuft in jedem Fall weiter.
+- **Sprache (Karte ab v3.5.29):** Die Karte folgt der Home-Assistant-Benutzersprache (`hass.locale.language`): `en…` zeigt Englisch, alles andere Deutsch. Das klassische Panel ist nur Deutsch.
+- **Schrift:** Die Karte bringt ihre Schrift („Outfit“) selbst mit, es gibt keine Anfrage an Google Fonts, und sie sieht auch ohne Internet gleich aus.
+- **Kartenkopie:** Die Integration liefert die Kartendatei mit. Die Version steht in `frontend/GLOW_VERSION`; die Datei wird aus glow-dashboard synchronisiert und in diesem Repository nie von Hand geändert (siehe [Architektur und Mitwirken](Architecture-and-Contributing-DE)).
+- **Nicht im Glow-Panel:** die Layout-Optionen des klassischen Panels (ausblendbare Tabs, Panel-Layout, Dienste `set_hidden_tabs` / `set_panel_layout`) und einige Ausreißer-Details des Steckerprofils.
+- **Falls es nicht erscheint:** Im Log steht „EV Assistant Glow-Panel konnte nicht registriert werden“; das klassische Panel läuft in jedem Fall weiter.

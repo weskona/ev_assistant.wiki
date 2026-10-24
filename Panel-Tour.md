@@ -4,7 +4,7 @@
 
 EV Assistant registers a **sidebar panel** automatically — no extra setup beyond the integration itself. If you have more than one vehicle (i.e. more than one EV Assistant integration instance), a vehicle switcher appears in its own row above the tab bar; every tab shows the currently selected vehicle's data. With only one vehicle configured, the switcher is hidden entirely.
 
-> Since 0.99.59 there is a second panel, [EV Assistant Glow](#ev-assistant-glow-panel-since-09959); the tabs below describe the classic panel.
+> Since 0.99.67 the **Glow panel "EV Assistant"** is the main panel, see [the section at the end](#ev-assistant-panel-glow-main-panel-since-09967). The tabs below describe the **classic panel** "EV Assistant (klassisch)", which will be removed in a later release.
 
 ## Overview (Beta) tab
 
@@ -74,12 +74,20 @@ Home for cross-cutting, less-frequently-used actions. **Fahrzeugbild** (top card
 
 **Sichtbare Tabs**: checkboxes to hide Leasing, Ladekarten and/or Wartung from the tab bar if you don't use them (see `set_hidden_tabs` on [Services](Services)) — the Leasing checkbox only appears at all once a leasing contract is configured, since it's already hidden on its own otherwise (see the Leasing tab above). If the tab you're currently on gets hidden, the panel switches to Übersicht (Beta).
 
-## EV Assistant Glow panel (since 0.99.59)
+## EV Assistant panel (Glow, main panel since 0.99.67)
 
-A **second sidebar entry, "EV Assistant Glow"** (`/ev-assistant-glow`, icon `mdi:flare`), is registered next to the classic panel; the classic panel stays unchanged. It embeds the Glow card (`mg-car-dashboard`) from [deepblue120/glow-dashboard](https://github.com/deepblue120/glow-dashboard).
+The sidebar entry **"EV Assistant"** (`/ev-assistant-glow`, icon `mdi:ev-station`) is the **main panel** since 0.99.67 and stands first in the sidebar (Home Assistant sorts the entries by title; you can rearrange them yourself). It shows the Glow card (`mg-car-dashboard`) from [deepblue120/glow-dashboard](https://github.com/deepblue120/glow-dashboard). The **classic panel** (`/ev-assistant`, the tabs described above) is still there as "EV Assistant (klassisch)", shows a note that it will be removed in a later release, and the URLs of both panels are unchanged.
 
+The card has four pages:
+- **Übersicht** — the vehicle with SoC and status, live values, the **charging management** (mode, charging current, minimum charge, charge plan, full charge, minimum solar share and the automatic mode control, see [Automatic evcc Mode / SoC Control](Automatic-evcc-Mode-Control)), the trip log, the charge history, leasing and the consumption.
+- **Profil & Analyse** — the usage profile per weekday, tomorrow's need and the typical departure (see [Usage Profile Deep Dive](Usage-Profile-Deep-Dive)), plus analyses of your consumption.
+- **Laden & Kosten** — the charges of a chosen period with sums and comparison to the previous period, and the self-sufficiency ("Autarkie") with the savings of home charging.
+- **Einstellungen** — maintenance, charging cards, vacation (also retroactively), vehicle image, data backup (backup and restore, trip log with CSV/JSON export and import, reset of the "since setup" figures) and the **event log** (download and live view).
+
+Details:
 - **Configuration:** the panel hands its configuration (vehicle selection, entities, config entry, evcc vehicle name) to the card, together with `api_version` (currently `1`). The card compares it with the version it expects and warns on a mismatch.
-- **Language (card v3.5.29 and later):** the card follows the Home Assistant user language (`hass.locale.language`): `en…` shows English, everything else German, so nothing changes for existing users. The classic panel is still German only.
+- **Language (card v3.5.29 and later):** the card follows the Home Assistant user language (`hass.locale.language`): `en…` shows English, everything else German. The classic panel is German only.
 - **Font:** the card bundles its font ("Outfit"); it makes no request to Google Fonts and looks the same without internet access.
-- **Card copy:** the integration ships the card file. The version is in `frontend/GLOW_VERSION` (`v3.5.29` in 0.99.60); the file is synchronized from glow-dashboard and never edited in this repository (see [Architecture and Contributing](Architecture-and-Contributing)).
+- **Card copy:** the integration ships the card file. The version is in `frontend/GLOW_VERSION`; the file is synchronized from glow-dashboard and never edited in this repository (see [Architecture and Contributing](Architecture-and-Contributing)).
+- **Not in the Glow panel:** the layout options of the classic panel (hidden tabs, panel layout, services `set_hidden_tabs` / `set_panel_layout`) and a few outlier details of the plug profile.
 - **If it does not appear:** the log shows "EV Assistant Glow-Panel konnte nicht registriert werden"; the classic panel keeps working either way.
