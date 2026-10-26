@@ -4,6 +4,19 @@
 
 Die vollständige Dokumentation für EV Assistant lebt hier. Die [README](https://github.com/weskona/ev_assistant/blob/main/README.de.md#readme) bleibt bewusst schlank — Funktionen, Installation, und ein kurzer Verweis auf diese Seiten. Am besten mit **Konfiguration** starten, wenn ihr die Integration zum ersten Mal einrichtet.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/uebersicht.png" alt="Übersicht des Glow-Panels" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/profil-analyse.png" alt="Profil & Analyse" width="49%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/laden-kosten.png" alt="Laden & Kosten" width="49%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/einstellungen.png" alt="Einstellungen und Wartung" width="49%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/handy.png" alt="Handy-Ansicht" width="49%">
+</p>
+
+_Demodaten aus dem Projekt der Glow-Karte._
+
 ## Referenz
 
 - **[Konfiguration](Configuration-DE)** — der komplette 9-Schritte-Einrichtungs-Flow, jede Option erklärt.
