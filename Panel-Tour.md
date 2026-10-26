@@ -78,11 +78,24 @@ Home for cross-cutting, less-frequently-used actions. **Fahrzeugbild** (top card
 
 The sidebar entry **"EV Assistant"** (`/ev-assistant-glow`, icon `mdi:ev-station`) is the **main panel** since 0.99.67 and stands first in the sidebar (Home Assistant sorts the entries by title; you can rearrange them yourself). It shows the Glow card (`mg-car-dashboard`) from [deepblue120/glow-dashboard](https://github.com/deepblue120/glow-dashboard). The **classic panel** (`/ev-assistant`, the tabs described above) is still there as "EV Assistant (klassisch)", shows a note that it will be removed in a later release, and the URLs of both panels are unchanged.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/overview-en.png" alt="Overview page of the Glow panel" width="100%">
+</p>
+
 The card has four pages:
 - **Übersicht** — the vehicle with SoC and status, live values, the **charging management** (mode, charging current, minimum charge, charge plan, full charge, minimum solar share and the automatic mode control, see [Automatic evcc Mode / SoC Control](Automatic-evcc-Mode-Control)), the trip log, the charge history, leasing and the consumption.
 - **Profil & Analyse** — the usage profile per weekday, tomorrow's need and the typical departure (see [Usage Profile Deep Dive](Usage-Profile-Deep-Dive)), plus analyses of your consumption.
 - **Laden & Kosten** — the charges of a chosen period with sums and comparison to the previous period, and the self-sufficiency ("Autarkie") with the savings of home charging.
 - **Einstellungen** — maintenance, charging cards, vacation (also retroactively), vehicle image, data backup (backup and restore, trip log with CSV/JSON export and import, reset of the "since setup" figures) and the **event log** (download and live view).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/profil-analyse.png" alt="Profile & analysis" width="49%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/laden-kosten.png" alt="Charging & costs" width="49%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/einstellungen.png" alt="Settings and maintenance" width="49%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/handy.png" alt="Phone layout" width="49%">
+</p>
+
+_Demo data from the Glow card project; some screenshots show the German interface._
 
 Details:
 - **Configuration:** the panel hands its configuration (vehicle selection, entities, config entry, evcc vehicle name) to the card, together with `api_version` (currently `1`). The card compares it with the version it expects and warns on a mismatch.

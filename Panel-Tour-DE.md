@@ -78,11 +78,24 @@ Sammelstelle für übergreifende, selten genutzte Aktionen. **Fahrzeugbild** (ob
 
 Der Seitenleisten-Eintrag **„EV Assistant“** (`/ev-assistant-glow`, Symbol `mdi:ev-station`) ist seit 0.99.67 das **Haupt-Panel** und steht als erster Eintrag in der Seitenleiste (Home Assistant sortiert die Einträge nach Titel; du kannst sie selbst umordnen). Er zeigt die Glow-Karte (`mg-car-dashboard`) aus [deepblue120/glow-dashboard](https://github.com/deepblue120/glow-dashboard). Das **klassische Panel** (`/ev-assistant`, die oben beschriebenen Tabs) gibt es weiterhin als „EV Assistant (klassisch)“, es zeigt einen Hinweis, dass es in einem späteren Release entfällt, und die URLs beider Panels bleiben unverändert.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/uebersicht.png" alt="Übersicht des Glow-Panels" width="100%">
+</p>
+
 Die Karte hat vier Seiten:
 - **Übersicht** — das Fahrzeug mit SoC und Status, Live-Werte, das **Lademanagement** (Modus, Ladestrom, Mindestladung, Ladeplan, Vollladung, Mindest-PV-Anteil und die automatische Modus-Steuerung, siehe [Automatische evcc-Modus-/SoC-Steuerung](Automatic-evcc-Mode-Control-DE)), das Fahrtenbuch, die Ladehistorie, Leasing und der Verbrauch.
 - **Profil & Analyse** — das Nutzungsprofil je Wochentag, der Bedarf für morgen und die typische Abfahrt (siehe [Nutzungsprofil im Detail](Usage-Profile-Deep-Dive-DE)) sowie Auswertungen zu deinem Verbrauch.
 - **Laden & Kosten** — die Ladungen eines gewählten Zeitraums mit Summen und Vergleich zum Vorzeitraum und die Autarkie mit der Ersparnis beim Heimladen.
 - **Einstellungen** — Wartung, Ladekarten, Urlaub (auch rückwirkend), Fahrzeugbild, Datensicherung (Sicherung und Wiederherstellung, Fahrtenbuch mit CSV-/JSON-Export und -Import, Zurücksetzen der „seit Einrichtung“-Kennzahlen) und das **Ereignisprotokoll** (Download und Live-Ansicht).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/profil-analyse.png" alt="Profil & Analyse" width="49%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/laden-kosten.png" alt="Laden & Kosten" width="49%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/einstellungen.png" alt="Einstellungen und Wartung" width="49%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/handy.png" alt="Handy-Ansicht" width="49%">
+</p>
+
+_Demodaten aus dem Projekt der Glow-Karte._
 
 Einzelheiten:
 - **Konfiguration:** Das Panel reicht seine Konfiguration (Fahrzeugauswahl, Entitäten, Config-Entry, evcc-Fahrzeugname) zusammen mit `api_version` (derzeit `1`) an die Karte weiter. Die Karte vergleicht sie mit der erwarteten Version und warnt bei Abweichung.
