@@ -12,16 +12,19 @@ Die vollständige Dokumentation für EV Assistant lebt hier. Die [README](https:
   <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/profil-analyse.png" alt="Profil & Analyse" width="49%">
   <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/laden-kosten.png" alt="Laden & Kosten" width="49%">
   <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/einstellungen.png" alt="Einstellungen und Wartung" width="49%">
-  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/handy.png" alt="Handy-Ansicht" width="49%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/menu-lademodus.png" alt="Lademodus-Menü" width="49%">
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/menu-lademodus.png" alt="Lademodus-Menü" width="32%">
-  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/dlg-ladungen.png" alt="Dialog Alle Ladungen" width="32%">
-  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/dlg-fahrten.png" alt="Dialog Alle Fahrten" width="32%">
-  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/dlg-autarkie.png" alt="Dialog Autarkie" width="32%">
-  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/dlg-bestaetigen.png" alt="Fremdladung bestätigen" width="32%">
-  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/handy-kosten.png" alt="Kosten auf dem Handy" width="32%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/dlg-ladungen.png" alt="Dialog Alle Ladungen" width="49%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/dlg-fahrten.png" alt="Dialog Alle Fahrten" width="49%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/dlg-autarkie.png" alt="Dialog Autarkie" width="49%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/dlg-bestaetigen.png" alt="Fremdladung bestätigen" width="49%">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/handy.png" alt="Handy-Ansicht" width="49%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/handy-kosten.png" alt="Kosten auf dem Handy" width="49%">
 </p>
 
 _Demodaten aus dem Projekt der Glow-Karte._
