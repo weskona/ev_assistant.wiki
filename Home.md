@@ -15,6 +15,15 @@ The full documentation for EV Assistant lives here. The [README](https://github.
   <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/handy.png" alt="Phone layout" width="49%">
 </p>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/menu-lademodus.png" alt="Charge mode menu" width="32%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/dlg-ladungen.png" alt="All charges dialog" width="32%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/dlg-fahrten.png" alt="All trips dialog" width="32%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/dlg-autarkie.png" alt="Self-sufficiency dialog" width="32%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/dlg-bestaetigen.png" alt="Confirm an external charge" width="32%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/handy-kosten.png" alt="Costs on the phone" width="32%">
+</p>
+
 _Demo data from the Glow card project; some screenshots show the German interface._
 
 ## Reference
