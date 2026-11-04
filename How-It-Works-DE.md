@@ -62,9 +62,6 @@ Mehr zur Aufbewahrung unter [Datenhaltung](Sensors-and-Entities-DE), zum Backup 
 
 ## Das Panel
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/how-it-works/how-it-works-7-panel-map-de-dark.png">
-  <img alt="Panel-Landkarte: acht Reiter und was sie zeigen" src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/how-it-works/how-it-works-7-panel-map-de-light.png" width="760">
-</picture>
+<img alt="Das Glow-Panel: vier Seiten (Übersicht, Profil & Analyse, Laden & Kosten, Einstellungen)" src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/uebersicht.png" width="760">
 
-Jeder Reiter ausführlich: [Panel-Rundgang](Panel-Tour-DE).
+Jede Seite ausführlich: [Panel-Rundgang](Panel-Tour-DE).

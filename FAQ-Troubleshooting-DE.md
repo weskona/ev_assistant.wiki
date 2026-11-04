@@ -16,7 +16,7 @@ logger:
 
 **Jeder SoC-Anstieg wird als Fremdladung erkannt, sogar beim Laden zuhause.** Die Wallbox-Ladeleistungs-Entität (siehe [Konfiguration](Configuration-DE), Schritt 3) fehlt oder meldet nicht korrekt — ohne sie kann EV Assistant Heimladen nicht von Fremdladung unterscheiden.
 
-**Der Nutzungsprofil-Tab / Sensor `usage_profile` bleibt `unknown` oder leer.** Braucht mindestens 7 Tage Fahrtenbuch-Historie, bevor irgendetwas angezeigt wird, damit jeder Wochentag mindestens einmal beobachtet wurde — siehe [Sensoren & Entitäten](Sensors-and-Entities-DE). Weiter Fahrten bestätigen (oder manuell erfassen), und es füllt sich von selbst.
+**Die Seite „Profil & Analyse" / der Sensor `usage_profile` bleibt `unknown` oder leer.** Braucht mindestens 7 Tage Fahrtenbuch-Historie, bevor irgendetwas angezeigt wird, damit jeder Wochentag mindestens einmal beobachtet wurde — siehe [Sensoren & Entitäten](Sensors-and-Entities-DE). Weiter Fahrten bestätigen (oder manuell erfassen), und es füllt sich von selbst.
 
 **`evcc_mode_control` setzt den Lademodus, aber nicht Min-/Ziel-SoC, oder ein Repair-Issue `evcc_soc_scope_failed` erscheint.** evcc konnte nicht auf seinen SoC-Scope geprüft werden (Ladepunkt- vs. Fahrzeug-Ebene — variiert je evcc-Version, und beide können sogar voneinander abweichen, siehe [Automatische evcc-Modus-Steuerung](Automatic-evcc-Mode-Control-DE)). Der Modus wird trotzdem weiter gesetzt; nur das betroffene SoC-Limit wird bis zur nächsten erfolgreichen Prüfung übersprungen.
 

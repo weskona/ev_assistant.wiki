@@ -16,7 +16,7 @@ logger:
 
 **Every SoC increase gets detected as an external charge, even when charging at home.** The wallbox charge-power entity (see [Configuration](Configuration), step 3) is missing or not reporting correctly — without it, EV Assistant has no way to tell home charging from external charging.
 
-**The Usage Profile tab / `usage_profile` sensor stays `unknown` or empty.** It needs at least 7 days of trip-log history before it shows anything, so every weekday has been observed at least once — see [Sensors & Entities](Sensors-and-Entities). Keep confirming (or manually logging) trips and it fills in on its own.
+**The "Profile & analysis" page / `usage_profile` sensor stays `unknown` or empty.** It needs at least 7 days of trip-log history before it shows anything, so every weekday has been observed at least once — see [Sensors & Entities](Sensors-and-Entities). Keep confirming (or manually logging) trips and it fills in on its own.
 
 **`evcc_mode_control` sets the charge mode but not min-/target-SoC, or an `evcc_soc_scope_failed` repair issue appears.** evcc couldn't be probed for its SoC scope (loadpoint-level vs. vehicle-level — this varies by evcc version, and the two can even differ from each other, see [Automatic evcc Mode Control](Automatic-evcc-Mode-Control)). The mode keeps getting set regardless; only the affected SoC limit is skipped until the next successful probe.
 

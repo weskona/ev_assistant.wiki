@@ -8,7 +8,7 @@ How ev_assistant learns your vehicle's (and optionally your house's) typical dai
 
 ## Two different sources, one purpose
 
-- **`usage_profile()`** — derived from the trip log (`verbrauch_kwh` per trip, or `km × vehicle_avg_consumption` as an estimate). This is what the "Usage Profile" panel card and the `usage_profile`/`usage_profile_tomorrow` sensors show — a simple, driving-only view.
+- **`usage_profile()`** — derived from the trip log (`verbrauch_kwh` per trip, or `km × vehicle_avg_consumption` as an estimate). This is what the "Your week" card on the panel's Profile & analysis page and the `usage_profile`/`usage_profile_tomorrow` sensors show — a simple, driving-only view.
 - **`vehicle_discharge_usage_profile()`** — derived from a **live-SoC ratchet** that tracks the vehicle's *total* net discharge (driving **and** standby drain, e.g. climate preconditioning while parked) continuously from every SoC reading. This is the profile that actually feeds [automatic evcc mode control](Automatic-evcc-Mode-Control) — trip-only figures would miss standby drain and short trips whose SoC drop only gets reported later, while parked between them.
 
 Until 24-09-2026, the mode-control profile fell back to the trip-log figure for any weekday the live tracker hadn't observed yet (mainly the first 1-2 weeks after setup). That fallback was removed entirely (0.98.2) rather than fixed, because it didn't exclude vacation days the way the live tracker does, and would have needed its own vacation-correction logic to match — a fresh install now simply treats an unobserved weekday as 0 kWh need until the tracker catches up, which takes about two weeks.

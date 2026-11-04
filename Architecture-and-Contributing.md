@@ -16,7 +16,7 @@ A tour of how the codebase is organized, for anyone wanting to read the code or 
 | `const.py` | Every `CONF_*`/`DEFAULT_*` constant, each with a comment explaining what it gates and why it's opt-in/off-by-default where applicable. |
 | `evcc_client.py` | A minimal REST client for evcc's own `/api/state`/`/api/sessions` — no evcc-specific logic beyond fetching, degrading to `None`/`[]` on any failure. |
 | `diagnostics.py` / `websocket_api.py` | Diagnostics download support and the panel's websocket commands, respectively. |
-| `frontend/ev-assistant-panel.js` | The sidebar panel — a single vanilla-JS custom element, no framework, no build step. |
+| `frontend/ev-assistant-glow-panel.js` / `frontend/mg-car-dashboard.js` | The sidebar panel: a small wrapper custom element that embeds the Glow card. The card file is a copy of a pinned release of [glow-dashboard](https://github.com/deepblue120/glow-dashboard) (`frontend/GLOW_VERSION`), synchronized by a workflow and never edited by hand; the wrapper hands the panel configuration (`api_version`) to it. |
 
 ## Why the engine/coordinator split matters in practice
 

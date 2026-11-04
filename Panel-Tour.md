@@ -2,105 +2,92 @@
 
 # Panel Tour
 
-EV Assistant registers a **sidebar panel** automatically — no extra setup beyond the integration itself. If you have more than one vehicle (i.e. more than one EV Assistant integration instance), a vehicle switcher appears in its own row above the tab bar; every tab shows the currently selected vehicle's data. With only one vehicle configured, the switcher is hidden entirely.
-
-> Since 0.99.67 the **Glow panel "EV Assistant"** is the main panel, see [the section at the end](#ev-assistant-panel-glow-main-panel-since-09967). The tabs below describe the **classic panel** "EV Assistant (klassisch)", which will be removed in a later release.
-
-## Overview (Beta) tab
-
-The main dashboard tab, built entirely from already-existing sensors/attributes (no new calculations): a hero card for this month's cost so far (with last month's total, once known) next to a vehicle SoC row, a wallbox status card (always the same layout regardless of state — charging/connected/not connected — showing the live or last-session solar/grid split, mode, and min-/target-SoC limits), a KPI row (EUR/100 km, savings vs. combustion, CO2 saved), and — as horizontal proportion bars instead of tables — a combustion-car comparison and a charging-location breakdown. Mode-adaptive: in **Away only** [charging mode](Configuration) the wallbox card and vehicle SoC row are replaced by the last confirmed external charge (no wallbox in that mode), and the location breakdown is an AC/DC split of external charging only (marked as an estimate — see the `charging_location_breakdown` sensor). Cards/rows for values that don't apply are omitted entirely rather than shown empty or as 0. *A multi-month spending history (bar chart of completed past months) is a planned addition — the underlying data exists but isn't aggregated into a series yet, see the CHANGELOG.*
-
-(The "(Beta)" name is a holdover from when this ran side by side with a separate classic Overview tab, for comparison — that older tab was removed in 0.98.8 once this one fully replaced it.)
-
-When a charge or trip is awaiting confirmation, a blinking pill appears at the top of this tab ("1 offene Fremdladung" / "N offene Fahrten") — clicking it opens a popup with the same confirm/discard cards as the Vehicle tab's "Laufende Erfassung" card, without having to switch tabs.
-
-Since 0.99.50 the card shows range (km) first and SoC/kWh small below ("Reichweite jetzt", "Mindestens bis morgen", "Ziel", "Maximal laden bis", "Sonne reicht für"; same in the charge-plan popup and the wallbox line "Min-Limit · Ladelimit"); the sliders stay SoC, the technical terms are tooltips, and without a known consumption it falls back to % / kWh. If [automatic evcc mode/SoC control](Automatic-evcc-Mode-Control) is enabled, an additional "Automatische Ladesteuerung" card shows the currently steered mode, min-/target-SoC, today's remaining need (hover for the full PV/house calculation chain), how much forecasted PV is left over for the car, and when evcc was last actually written, plus a pause toggle — hidden entirely while the feature is off. The same card also holds the related settings in sections: the max. target SoC, the weekly full-charge (balancing) toggle, the buffer (min-/target-SoC) slider, and — since 0.99.16 — the "Ladeplan" section (see [Charge Plan](Automatic-evcc-Mode-Control)) for setting/clearing a target-time charging deadline right from the panel. The buffer, balancing and charge-plan sections show whenever evcc is configured (independent of the profile-based control itself being enabled), and the card is not selectable in "Away only" mode. The "Ladeplan" is no longer a separate card.
-
-Since 0.99.52 the buffer slider works in km when the consumption is known (label "Puffer 30 km", below it "ca. 4,8 kWh"; the reset button deletes the override; without a known consumption it stays in %), the usage profile KPI "% Puffer" becomes "km Puffer"; see [Buffer in km](Automatic-evcc-Mode-Control#buffer-in-km). Since 0.99.53 a status line below "Mindestens bis morgen" shows the [gentle top-up](Automatic-evcc-Mode-Control#gentle-top-up) state ("Nachladen ab Sonnenuntergang (ca. 18:40)", "Lädt sanft, fertig ca. 03:10", "Dringend: Frist 06:30").
-
-An "Anpassen" (gear) button lets you customize which cards are shown, their order, and their width — see the [Panel Customization Guide](Panel-Customization-Guide) for a full walkthrough.
-
-## Vehicle tab
-
-Per-vehicle dashboard in a three-column layout:
-
-| Column | Content |
-|--------|---------|
-| **Home Charging** | Home charging totals (kWh, EUR, session count, avg. solar share), last session KPIs, full evcc session history. Each entry shows SOC start→end, kWh, Ø charge power, EUR/kWh, cost, solar share, duration, and a SOC bar. |
-| **External Charging** | External charge totals, last session KPIs, editable history. Each entry shows kWh, Ø charge power, cost, and a SOC bar; a `start_fee`, `block_fee`, and/or `time_fee` each show as their own separate line next to the price — some receipts list several at once (e.g. a flat start fee plus a blocking fee for overstaying after charging finished, or a time-based fee some fast-charging networks bill instead of/alongside kWh). A "Log manually" button next to the history heading opens a form to add a charge without any prior detection — start/end time, kWh, price, SoC start/end, and the optional fees. |
-| **Trip Log** | Trip totals, last trip KPIs (km, route), editable trip history. Each entry with a known consumption shows both the trip's total kWh and its kWh/100km rate side by side, to avoid misreading the absolute figure as a rate. |
-
-Above the three columns, two bar charts ("Ladeübersicht"/charging overview and "Kostenübersicht"/cost overview) plot home vs. external kWh/cost side by side over time, plus a third chart of the average home solar share ("Solaranteil"). Mode-adaptive like the other tabs: in **Home only** mode, the External Charging column and the external row/legend in the two charts are omitted. In **Away only** mode, the Home Charging column, the home row/legend, and the solar-share chart (solar only ever applies to home charging) are all omitted. **Mixed** mode (the default) is unchanged.
-
-## Usage Profile tab
-
-Answers "do I need to charge tonight, or can charging wait for tomorrow's solar surplus?" from your own driving history — no manual input needed. Since 0.99.51 the weekday chart and the KPIs ("km verfügbar", "km benötigt morgen", "km PV-Prognose morgen") show range in km first, with kWh in the label/tooltip (an estimate from your real consumption in the current temperature band; the house and plug profiles stay kWh / clock times; without a known consumption it falls back to kWh). A bar chart shows the average kWh consumed per weekday (Mon–Sun), derived from the trip log: for each weekday, total kWh used on that weekday ÷ number of that weekday that have elapsed since your first logged trip (days without a trip still count as 0 kWh, so "rarely drives on Sundays" correctly pulls the Sunday average down instead of being ignored). Requires at least 7 days of trip-log history before it shows anything (see the `usage_profile` sensor on [Sensors & Entities](Sensors-and-Entities)); today's and tomorrow's bars are highlighted. Below the chart: currently available battery kWh (from SoC × usable capacity), tomorrow's typical need plus your configured buffer, and a plain-language recommendation. If `pv_forecast_entity` is configured (see [Configuration](Configuration), step 6), tomorrow's forecasted PV yield is also shown and factored into the recommendation — a shortfall the battery alone can't cover may still not need a grid charge if enough solar is expected tomorrow.
-
-Below that, as its own card: the **House Usage Profile** (see `home_consumption_entity`/`battery_charge_entity`, and [automatic evcc mode/SoC control](Automatic-evcc-Mode-Control)) — the same bar-chart idea, but for house consumption instead of the vehicle, including battery charging if configured (shown in the subtitle). Appears once `home_consumption_entity` is configured; a weekday never yet observed shows a dashed "–" bar instead of falsely showing 0 kWh — unlike the vehicle profile above, this card doesn't need a full 7 days before showing anything, it fills in day by day.
-
-A third card, **Steckerprofil** (Plug Time Window, see the `plug_window` sensor on [Sensors & Entities](Sensors-and-Entities)), shows the same bar-chart idea again — but for how many hours per weekday the vehicle is typically plugged in at the wallbox, not any energy figure. Observation only: helps you see when charging windows actually occur, without affecting the automatic control above. Since 0.99.48 the card has a section below the chart, **Typische Abfahrt (Abstecken, morgens)**: one row with the typical morning departure per weekday (`HH:MM`; `n/4` while there are fewer than 4 valid measurements; `?` if the times are inconsistent; `–` without measurement; tomorrow and today highlighted) and a line for tomorrow with the typical and earliest time, the number of valid measurements and outliers, how many holiday days were not counted and — since 0.99.49 — the "earliest value incl. outliers" with the number of early outliers whenever it is earlier than the earliest time (or the weekday is inconsistent), so an early minority is not hidden behind the typical time. It builds up over about 4 weeks per weekday and only shows what was measured. Since 0.99.53 the control uses the earliest value including outliers as the deadline for the gentle top-up (see [Automatic evcc Mode Control](Automatic-evcc-Mode-Control#gentle-top-up)). Without the `morning_departure` sensor the section is not shown.
-
-## Analyse tab
-
-Longer-term signals that don't belong on the day-to-day vehicle card: the measured battery capacity trend and equivalent full cycles (see `battery_capacity`/`equivalent_full_cycles` on [Sensors & Entities](Sensors-and-Entities)), the charging location breakdown (home vs. external — kWh, cost, share, price/kWh, home's solar share, and a vehicle-wide EUR/100km, see `charging_location_breakdown`) including an AC/DC sub-breakdown of external charging once at least one charge can be classified, a horizontal-bar breakdown by charging network/operator ("Verteilung nach Anbieter", see `anbieter` on `charging_location_breakdown`) shown once at least two provider buckets exist and hidden entirely in **Home only** mode (no external charging happens there), and — if `outside_temp_entity` is configured (step 6) — a bar chart of average consumption per temperature band, with the current outside temperature and its active band shown alongside.
-
-**Vehicle card** (above the three columns): vehicle name, current SOC with colour-coded bar (red < 20 %, orange < 40 %, green otherwise), odometer, average consumption (kWh/100 km, from the overall energy balance — total charged kWh since setup ÷ km driven since setup), and charge efficiency. Below that, three columns: a compact km grid (driven km today/week/month/year on the left, rolling averages and projections on the right), a Cost column (combined home + external charging cost today/week/month/year, from the `cost_day`/`cost_week`/`cost_month`/`cost_year` sensors), and the ICE Comparison section (savings, EV cost, estimated combustion cost, cost per 100 km).
-
-**Bar charts**: charging overview, cost overview, and solar share — switchable between week / month / year view with prev/next navigation. Hover over any bar to see its value in a tooltip (replacing the per-bar labels that overlapped in monthly view). Mobile-responsive: on screens ≤ 600 px the three charts stack vertically.
-
-**"Wirtschaftlichkeit Netz-Zuschuss" card**: visualizes the [economic cap on the real-time PV surplus override](Automatic-evcc-Mode-Control) (`evcc_realtime_override_min_solar_share`) as a scale from the feed-in tariff to the grid price, with markers for the current blended price and the configured threshold — shown whenever evcc reports live tariffs, independent of whether the cap itself is configured.
-
-**Number formatting**: all values in the panel respect the HA locale setting (`Settings → Profile → Number format`) — no manual configuration needed.
-
-## Leasing tab
-
-Only appears in the tab bar at all once the Leasing step is configured (see `leasing_km_vor_ruecklauf` on [Sensors & Entities](Sensors-and-Entities)) — no separate hiding needed for an unused Leasing feature. Shows the contract's start/end date, elapsed vs. remaining days, kilometers driven since contract start vs. the target-to-date, and kilometers still allowed until contract end, plus — if configured — the per-km overage/underage price and the contractual tolerance (free allowance for excess/under-driven km). With a tolerance set, the €-estimate line is marked "(innerhalb Toleranz)" while the deviation is fully free, or "(nach Toleranz)" once only the part beyond is charged. A progress bar shows the actual odometer progress against the total included mileage, with a marker for where the linear plan says you should be today. Below that, the linear and rolling projections side by side (Ø km/day, expected end-odometer, projected over/under-km, and — only if configured — the €-estimate), and the remaining daily budget. Missing values (e.g. no rolling pace yet, no price configured for a credit) are hidden rather than shown as 0 or "n/a".
-
-## Ladekarten tab
-
-Always visible in the tab bar (so there's somewhere to add your first card from), but shows a plain empty-state hint instead of any content until at least one charging card exists. Add/edit/delete cards directly in the panel — name, monthly fee, start date, and an optional end date (a cleared end date reactivates a cancelled card). Each card shows its current fee, its price history, and its accrued cost so far; a "Preisänderung" mini-form adds a new fee tier (e.g. once a reduced introductory price ends), with a delete action per tier except the earliest. A KPI at the top sums all cards. The manual-entry and edit forms for external charges gain a "Ladekarte" dropdown once at least one card exists, to optionally note which card was used for a given charge (shown as a 🎫 badge in the history) — purely informational, doesn't affect any cost calculation.
-
-Separately, those same forms (plus the pending-charge confirmation card) also have an "Anbieter" field — free-text, with previously used names suggested — for the charging network/operator itself (e.g. "EnBW", "Ionity"), shown as a 🏢 badge in the history. Don't confuse the two: a charging card is *what you paid with*, the provider is *where you charged* — a charge can have either, both, or neither, and they're tracked completely independently (see `anbieter` on `charging_location_breakdown`, and the "Verteilung nach Anbieter" card above).
-
-## Wartung tab
-
-Always visible in the tab bar, but shows a plain empty-state hint instead of any content until at least one maintenance item exists. The add form (and each item's edit form) is grouped into Grunddaten (optional preset + name), Fälligkeit (the three criteria — at least one required, whichever comes first wins), Letzter Service (km + date), Erinnerung (optional per-item reminder override), and Kosten, instead of one flat row of fields. Picking a preset in the add form both pre-fills defaults and shows only the fields that preset actually uses (see [Vehicle Maintenance](Sensors-and-Entities)); picking "eigene" (no preset) shows everything. Each item in the list shows a status indicator (OK/bald fällig/überfällig), the earliest-due criterion ("zuerst fällig: in X Tagen (date)"), a separate remaining-distance line when a km interval is also configured ("noch X km bis Y km", omitted if that would just duplicate the primary line), the configured criteria, the last-service record, and an optional cost. Actions per item: mark as done (resets the last-service record to today's odometer/date, and for a HU/TÜV-style item also advances its fixed due date by the configured interval), edit, delete, or pause (excludes it from the due count without deleting it).
-
-## Einstellungen tab
-
-Home for cross-cutting, less-frequently-used actions. **Fahrzeugbild** (top card): upload an optional picture of the vehicle (JPEG/PNG/WebP, up to 10 MB), see a preview and remove it again — it goes through Home Assistant's standard upload and the `set_vehicle_image`/`clear_vehicle_image` services (see [Services](Services); the contract for external cards such as Glow is on [Sensors and Entities](Sensors-and-Entities#vehicle-image-for-external-cards)). The panel itself does not display the image. **Ereignisprotokoll**: alongside a download button (see `export_event_log` on [Services](Services)) for the last ~14 days of the persistent event log — a plain-text file meant for attaching to a bug report — a scrollable, quasi-live view of the same log right in the card (newest first, refetched whenever the tab is open and the last fetch is more than 30 seconds old). A category dropdown (built from whatever categories are actually present, not a fixed list) and a free-text search (matches text and category) filter it down; the filter selection survives the periodic refresh. **Kennzahlen seit Einrichtung**: a "Zurücksetzen…" toggle reveals a small form (optional kWh/cost/km fields, see `reset_lifetime_kpis` on [Services](Services)) to reset or manually correct the "since setup" baselines behind consumption (kWh/100km), savings and CO2 savings — for when they were skewed by bad sensor data in the first days after setup. Doesn't touch the trip log, charge history, leasing budget or maintenance plan, which all use their own independent baselines. **Not reversible.**
-
-**Datensicherung**: "Backup erstellen" downloads the complete persistent data (trip log, charge history, charging cards, maintenance plan, all "since setup" anchors, event log — but never the configuration) as a JSON file (see `export_backup` on [Services](Services)). "Datei auswählen…" picks a previously downloaded backup file back up (read entirely client-side, never actually uploaded anywhere but into the service call) — once it looks like a valid backup, a form appears requiring "WIEDERHERSTELLEN" to be typed exactly before the restore button enables, since this replaces literally everything (see `restore_backup` on [Services](Services)). A safety backup of the current state is taken automatically first, and the integration reloads right after.
-
-**Sichtbare Tabs**: checkboxes to hide Leasing, Ladekarten and/or Wartung from the tab bar if you don't use them (see `set_hidden_tabs` on [Services](Services)) — the Leasing checkbox only appears at all once a leasing contract is configured, since it's already hidden on its own otherwise (see the Leasing tab above). If the tab you're currently on gets hidden, the panel switches to Übersicht (Beta).
-
-## EV Assistant panel (Glow, main panel since 0.99.67)
-
-The sidebar entry **"EV Assistant"** (`/ev-assistant-glow`, icon `mdi:ev-station`) is the **main panel** since 0.99.67 and stands first in the sidebar (Home Assistant sorts the entries by title; you can rearrange them yourself). It shows the Glow card (`mg-car-dashboard`) from [deepblue120/glow-dashboard](https://github.com/deepblue120/glow-dashboard). The **classic panel** (`/ev-assistant`, the tabs described above) is still there as "EV Assistant (klassisch)", shows a note that it will be removed in a later release, and the URLs of both panels are unchanged.
+EV Assistant registers one **sidebar panel** automatically — no extra setup beyond the integration itself. The sidebar entry **"EV Assistant"** (`/ev-assistant`, icon `mdi:ev-station`) shows the **Glow card** (`mg-car-dashboard`) from [deepblue120/glow-dashboard](https://github.com/deepblue120/glow-dashboard). Since 0.99.76 it is the **only** panel; the former classic panel was removed (see [What happened to the classic panel](#what-happened-to-the-classic-panel)).
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/overview-en.png" alt="Overview page of the Glow panel" width="100%">
 </p>
 
-The card has four pages:
-- **Übersicht** — the vehicle with SoC and status, live values, the **charging management** (mode, charging current, minimum charge, charge plan, full charge, minimum solar share and the automatic mode control, see [Automatic evcc Mode / SoC Control](Automatic-evcc-Mode-Control)), the trip log, the charge history, leasing and the consumption.
-- **Profil & Analyse** — the usage profile per weekday, tomorrow's need and the typical departure (see [Usage Profile Deep Dive](Usage-Profile-Deep-Dive)), plus analyses of your consumption.
-- **Laden & Kosten** — the charges of a chosen period with sums and comparison to the previous period, and the self-sufficiency ("Autarkie") with the savings of home charging.
-- **Einstellungen** — maintenance, charging cards, vacation (also retroactively), vehicle image, data backup (backup and restore, trip log with CSV/JSON export and import, reset of the "since setup" figures) and the **event log** (download and live view).
+If you have more than one vehicle (more than one EV Assistant integration entry), an arrow next to the vehicle name opens a vehicle selection; every page shows the selected vehicle's data. With a single vehicle it stays out of the way.
+
+The card has four pages, switched in the bar at the top:
+
+| Page | What it is for |
+|---|---|
+| [Overview](#overview) | The vehicle now: SoC, range, status, live charging, history, charge management, trip log, leasing/usage. |
+| [Profile & analysis](#profile--analysis) | Your week, what tomorrow needs, and longer-term analyses. |
+| [Charging & costs](#charging--costs) | Every charge of a chosen period with sums, breakdown and the comparison against a combustion car. |
+| [Settings](#settings) | Maintenance, charging cards, vacation, vehicle image, data backup, event log. |
+
+## Overview
+
+- **Vehicle**: name, SoC with bar and range, the status (driving / plugged in / charging), last trip, last charge, and KPIs (average consumption, odometer, costs this year, total savings).
+- **Charging**: the live session — kWh so far, power, current per phase, duration, solar share (ring), PV/grid split, costs and price. A menu button next to it opens the charge-mode menu.
+- **History**: bars of the charged energy per day/hour (6 h, 24 h, 3 d, 7 d, 30 d) split into PV/battery and grid, with the state-of-charge curve over it.
+- **Charge management** (needs evcc, see [Automatic evcc Mode / SoC Control](Automatic-evcc-Mode-Control)): the mode — *Automatic* (EV Assistant steers evcc from your usage profile), *Manual* (Smart · off / once / always, or Fast), *Full charge* (the weekly balancing charge) — plus the **charge limit**, the **minimum solar share** of the economic cap, the **buffer** (in km when the consumption is known, see [Buffer in km](Automatic-evcc-Mode-Control#buffer-in-km)) and the **charge plan**: a target (in % or km) and a time, set and cleared right in the card.
+- **Trip log**: the latest trips; the arrow opens the full list with editing, deleting and logging a trip by hand.
+- **Leasing / Usage** tile: with a leasing contract, the mileage budget (kilometers still allowed, remaining daily budget, a marker where the linear plan says you should be today); otherwise the usage figures. Without a contract the leasing part stays hidden (see `leasing_km_vor_ruecklauf` on [Sensors & Entities](Sensors-and-Entities)).
+
+**Open charges and trips.** When a charge or trip is waiting for confirmation, the card says so and a dialog lets you confirm it (with the real kWh/price from the receipt, charging card and provider) or discard it. "All charges" lists every charge; they can be edited or deleted there later.
+
+## Profile & analysis
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/profil-analyse.png" alt="Profile & analysis" width="49%">
-  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/laden-kosten.png" alt="Charging & costs" width="49%">
-  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/einstellungen.png" alt="Settings and maintenance" width="49%">
-  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/handy.png" alt="Phone layout" width="49%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/profil-analyse.png" alt="Profile & analysis" width="100%">
 </p>
 
-_Demo data from the Glow card project; some screenshots show the German interface._
+- **Your week**: per weekday the average driving (range in km, kWh in the tooltip), the house consumption, the hours the vehicle is typically plugged in, and the typical morning **departure** (`HH:MM`; `n/4` while fewer than 4 valid measurements exist; `?` if the times are inconsistent; `–` without a measurement). Tomorrow and today are highlighted. See [Usage Profile Deep Dive](Usage-Profile-Deep-Dive) and the sensors `usage_profile`, `house_usage_profile`, `plug_window`, `morning_departure` on [Sensors & Entities](Sensors-and-Entities). The vehicle profile needs at least 7 days of trip log before it shows anything; the house profile fills day by day, a weekday never observed stays empty instead of showing 0.
+- **Tomorrow**: a plain-language recommendation ("charging can wait"), what is available, what tomorrow needs, the buffer, how much of the forecast PV yield is left for the car (needs `pv_forecast_entity`, see [Configuration](Configuration)), and how long the energy lasts according to the profile.
+- **Analysis** (tap a tile for details): battery capacity and equivalent full cycles, consumption by outside temperature (needs `outside_temp_entity`), costs per 100 km, self-sufficiency (the dialog shows the PV share of your home charging and its savings), the charging locations (home vs. external, with an AC/DC split), fast charging and the top provider (`charging_location_breakdown`).
+- **Grid top-up** ("Netz-Zuschuss"): the [economic cap](Automatic-evcc-Mode-Control) as a scale from the feed-in tariff to the grid price, with the current blended price and the threshold — shown whenever evcc reports live tariffs.
 
-Details:
-- **Configuration:** the panel hands its configuration (vehicle selection, entities, config entry, evcc vehicle name) to the card, together with `api_version` (currently `1`). The card compares it with the version it expects and warns on a mismatch.
-- **Language (card v3.5.29 and later):** the card follows the Home Assistant user language (`hass.locale.language`): `en…` shows English, everything else German. The classic panel is German only.
-- **Font:** the card bundles its font ("Outfit"); it makes no request to Google Fonts and looks the same without internet access.
-- **Card copy:** the integration ships the card file. The version is in `frontend/GLOW_VERSION`; the file is synchronized from glow-dashboard and never edited in this repository (see [Architecture and Contributing](Architecture-and-Contributing)).
-- **Not in the Glow panel:** the layout options of the classic panel (hidden tabs, panel layout, services `set_hidden_tabs` / `set_panel_layout`) and a few outlier details of the plug profile.
-- **If it does not appear:** the log shows "EV Assistant Glow-Panel konnte nicht registriert werden"; the classic panel keeps working either way.
+## Charging & costs
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/laden-kosten.png" alt="Charging & costs" width="100%">
+</p>
+
+- **Period**: day, week, month, year or total, with previous/next navigation.
+- **Charged**: bars per day by source (home PV, home grid, external AC, external DC), plus energy, costs, average price, distance, consumption and EUR/100 km — each compared with the previous period.
+- **Breakdown**: kWh, cost and price per source, including charging-card fees. Home PV is valued at the feed-in tariff, the rest of the home cost counts as grid.
+- **Charges in the period**: sortable by date, amount or cost; tap one to open it.
+- **Combustion-car comparison**: savings in the period and since setup, EUR/100 km against the combustion car, liters and CO₂ saved (from the settings of the comparison, see [Configuration](Configuration)).
+
+## Settings
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/einstellungen.png" alt="Settings and maintenance" width="100%">
+</p>
+
+- **Maintenance**: recurring items (HU/TÜV, inspection, tires, or freely named) with a status (OK / due soon / overdue), the earliest-due criterion, the last service and optional costs; mark done, edit, delete. See the `wartung_faellig` sensor and the `*_maintenance` services on [Services](Services).
+- **Charging cards**: subscription cards of external-charging providers with a monthly fee, start and optional end date, fee tiers (e.g. when a reduced introductory price ends) and the accrued cost. A card is *what you paid with*; the **provider** field of a charge is *where you charged*, and a charge can have either, both or neither (see `anbieter` on `charging_location_breakdown`).
+- **Vacation**: starts a vacation (also retroactively) so the days do not count into the usage profile and the evcc control pauses (`urlaub_entity`, see [Configuration](Configuration)).
+- **Vehicle image**: upload an optional picture (JPEG/PNG/WebP, up to 10 MB); metadata such as GPS is removed. The image goes through Home Assistant's standard upload and the `set_vehicle_image` / `clear_vehicle_image` services (see [Services](Services); the contract for external cards is on [Sensors and Entities](Sensors-and-Entities#vehicle-image-for-external-cards)).
+- **Data**: *Backup* downloads the complete persistent data (trip log, charge history, charging cards, maintenance plan, all "since setup" anchors, event log — never the configuration) as a JSON file; *Restore* reads such a file back and replaces everything (a safety backup is taken first and the integration reloads, see `export_backup` / `restore_backup` on [Services](Services)). The **trip log** can be exported and imported as CSV/JSON. **Key figures since setup** can be reset or corrected by hand if bad sensor data skewed them (not reversible, see `reset_lifetime_kpis`).
+- **Event log**: the last ~14 days of the persistent event log (mode changes, detected/confirmed/discarded charges and trips, repair-issue transitions) as a live view and as a download for bug reports (see `export_event_log` on [Services](Services)).
+
+## What happened to the classic panel
+
+The classic panel "EV Assistant (klassisch)" was removed in **0.99.76** (issue #12). Where its tabs went:
+
+| Former tab | Now |
+|---|---|
+| Overview (Beta) | Overview |
+| Vehicle (home/external charging, trip log) | Overview (trip log, charge history) and Charging & costs |
+| Usage Profile | Profile & analysis |
+| Analysis | Profile & analysis and Charging & costs |
+| Leasing | Leasing tile on the Overview |
+| Ladekarten, Wartung | Settings |
+| Einstellungen | Settings |
+
+Gone without a replacement: the options to **hide tabs** and to **rearrange the cards** (the services `set_hidden_tabs` and `set_panel_layout` were removed; automations that call them must drop those calls). A few displays of the classic panel are not in the card yet and are requested from the Glow card (the data is still on the sensors): the outlier details of the typical morning departure, the range-in-km values of the charge control (`min_km`, `target_km`, …) and the state of the [gentle top-up](Automatic-evcc-Mode-Control#gentle-top-up). Progress: [#12](https://github.com/weskona/ev_assistant/issues/12).
+
+## Technical details
+
+- **Configuration**: the panel hands its configuration (vehicle selection, entities, config entry, evcc vehicle name) to the card, together with `api_version` (currently `1`). The card compares it with the version it expects and warns on a mismatch.
+- **Language**: the card follows the Home Assistant user language (`hass.locale.language`): `en…` shows English, everything else German. Numbers and dates follow your HA locale.
+- **Font**: the card bundles its font ("Outfit"); it makes no request to Google Fonts and looks the same without internet access.
+- **Card copy**: the integration ships the card file. The version is in `frontend/GLOW_VERSION`; the file is synchronized from glow-dashboard and never edited in this repository (see [Architecture and Contributing](Architecture-and-Contributing)). The card also works on its own as a Lovelace card from glow-dashboard.
+- **If it does not appear**: the Home Assistant log shows "EV Assistant Panel konnte nicht registriert werden" (a warning with the reason). After an update, reload the page with a hard refresh (Ctrl+Shift+R) or restart the Companion app; the panel adds a cache key from the card file's modification time to its URL.
+
+_Demo data from the Glow card project; some screenshots show the German interface._

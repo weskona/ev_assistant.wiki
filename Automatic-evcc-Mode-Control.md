@@ -73,7 +73,7 @@ The equivalent price ceiling for your configured share is computed **fresh every
 
 ## Max. target SoC
 
-The daily profile-based target SoC written to evcc is capped at a configurable percentage (`evcc_mode_control_target_soc_max`, default **80 %**), so the car isn't charged to 100 % every single day — which many manufacturers say accelerates battery aging. The cap also applies when the target is boosted to take up real PV surplus that would otherwise go to waste: it boosts up to the cap instead of always to 100 %. It deliberately does **not** limit the separate, opt-in [weekly full charge](#everything-that-can-override-the-profile-based-mode) for cell balancing, which still reaches a true 100 % when due. The active cap is visible as the `target_soc_max` attribute of the "evcc Modus-Steuerung" sensor, and it can be changed in the panel's "Automatische Ladesteuerung" card as well as in the options.
+The daily profile-based target SoC written to evcc is capped at a configurable percentage (`evcc_mode_control_target_soc_max`, default **80 %**), so the car isn't charged to 100 % every single day — which many manufacturers say accelerates battery aging. The cap also applies when the target is boosted to take up real PV surplus that would otherwise go to waste: it boosts up to the cap instead of always to 100 %. It deliberately does **not** limit the separate, opt-in [weekly full charge](#everything-that-can-override-the-profile-based-mode) for cell balancing, which still reaches a true 100 % when due. The active cap is visible as the `target_soc_max` attribute of the "evcc Modus-Steuerung" sensor, and it can be changed in the charge management of the panel's Overview page as well as in the options.
 
 **Exception: the [gentle top-up](#gentle-top-up) (since 0.99.63).** When the need itself is charged softly (`minpv`, `nachladen_sanft` / `sofort_sanft`), evcc's minimum SoC is 0 and the need is reached through the charge target (`limitSoc`). The target therefore never falls below the minimum need there, even if the cap is lower. Why: with a cap of 20 % and a car already at 24 % evcc has nothing to charge, `minpv` delivered no energy for hours, and the control only escalated to `now` at full power once the deadline check ran out of time (issue #65). The cap still limits the comfort target and the surplus raise, and in `pv` and `now` nothing changed (`now` reaches the need through the minimum SoC). With a cap above the need (e.g. the default 80 %) this makes no difference. A cap far below the daily need is contradictory: the need wants more than the cap allows.
 
@@ -87,11 +87,11 @@ Honest limits: km is an **estimate** from your real consumption in the *current*
 
 ## Charge Plan
 
-A separate, opt-in-by-use complement to everything above: sets evcc's own charging plan (target-time charging) via the `set_evcc_charge_plan` service (`config_entry_id`, `target_soc`, `target_time` as a Unix timestamp) or the "Ladeplan" section of the panel's "Automatische Ladesteuerung" card — "the car needs to be at 80% by 7am tomorrow." evcc then decides itself *when* to charge (tariff-/PV-optimized) to hit that deadline, the same mechanism its own UI's charging plan uses. Only needs `evcc_host` configured, no `evcc_mode_control_enabled`.
+A separate, opt-in-by-use complement to everything above: sets evcc's own charging plan (target-time charging) via the `set_evcc_charge_plan` service (`config_entry_id`, `target_soc`, `target_time` as a Unix timestamp) or the charge plan in the charge management of the panel's Overview page — "the car needs to be at 80% by 7am tomorrow." evcc then decides itself *when* to charge (tariff-/PV-optimized) to hit that deadline, the same mechanism its own UI's charging plan uses. Only needs `evcc_host` configured, no `evcc_mode_control_enabled`.
 
 This solves a case the day-ahead baseline above doesn't: a hard deadline. The `pv`/`now` decision only looks at tomorrow's typical usage, never a specific clock time.
 
-**While a plan is active** (`evcc_charge_plan` sensor has a state), the automatic mode/SoC control above steps back entirely and writes nothing — regardless of whether the plan was set through ev_assistant or directly in evcc's own UI, so the two mechanisms never fight over the loadpoint. It resumes automatically as soon as the plan is cleared (`clear_evcc_charge_plan` service, or the panel's "Plan löschen" button), or once evcc's own plan naturally expires.
+**While a plan is active** (`evcc_charge_plan` sensor has a state), the automatic mode/SoC control above steps back entirely and writes nothing — regardless of whether the plan was set through ev_assistant or directly in evcc's own UI, so the two mechanisms never fight over the loadpoint. It resumes automatically as soon as the plan is cleared (`clear_evcc_charge_plan` service, or clearing the plan in the panel), or once evcc's own plan naturally expires.
 
 ## Everything that can override the profile-based mode
 
@@ -113,7 +113,7 @@ In priority order, roughly:
 
 Since 0.99.52 the safety buffer is a **fixed surcharge in km** (option, default 30 km, 0–300), not a percentage. It is converted to kWh with the consumption currently in use (`verbrauch_kwh_100km`, i.e. the temperature band) and added to the need **after** the PV deduction, so it stays as a minimum reserve even on sunny days and is not reduced by the PV forecast. It applies to `min_kwh`, `target_kwh` and the "needed tomorrow" value ("charge before PV" included). With a fully PV-covered need `min_kwh` is therefore the buffer itself, not 0.
 
-- Resolution: runtime override (service `set_usage_profile_buffer_km`, `null` resets; the panel slider works in km with the kWh value below) before the option.
+- Resolution: runtime override (service `set_usage_profile_buffer_km`, `null` resets; the panel's buffer setting works in km) before the option.
 - Unknown consumption: the old percentage (option/override, default 20 %) is the fallback; the attribute `puffer_art` (`km` | `prozent`) says which one applies. `puffer_km`, `puffer_kwh`, `puffer_prozent` are on `usage_profile_tomorrow` and `evcc_mode_control`.
 - Existing installations switch from a 20 % surcharge to 30 km (the km option has its own key). The stored percentage stays untouched.
 
@@ -128,7 +128,7 @@ Since 0.99.53 (option, default on; off = exactly the previous behaviour) a base 
 - **`min_soc` 0 in the softened case:** evcc's own Min-SoC charges at full power immediately, independent of the mode, so exactly then `min_soc = 0` is written. evcc's own safety net for an HA outage is weaker in that case.
 - No `sun.sun` → gentle charging (`minpv`), never `now` because of that.
 
-Attributes on `evcc_mode_control`: `nachladen_status`, `nachladen_grund`, `nachladen_ab`, `abfahrt_frist`, `frist_quelle`, `sofort_kwh`, `sofort_km`. The event log has `evcc_nachladen_status` on every status change. In the panel card a status line below "Mindestens bis morgen" shows e.g. "Nachladen ab Sonnenuntergang (ca. 18:40)", "Lädt sanft, fertig ca. 03:10" or "Dringend: Frist 06:30".
+Attributes on `evcc_mode_control`: `nachladen_status`, `nachladen_grund`, `nachladen_ab`, `abfahrt_frist`, `frist_quelle`, `sofort_kwh`, `sofort_km`. The event log has `evcc_nachladen_status` on every status change. The classic panel showed this as a status line ("Nachladen ab Sonnenuntergang (ca. 18:40)", "Lädt sanft, fertig ca. 03:10" or "Dringend: Frist 06:30"); the Glow card does not show it yet (requested in [#12](https://github.com/weskona/ev_assistant/issues/12)), the state is on the attributes above.
 
 Honest limits: gentle charging takes longer (4.8 kWh at 1.4 kW about 3.4 h); the minimum power is an estimate, re-evaluated every minute; before sunset nothing is charged from the grid for tomorrow unless the deadline is close.
 

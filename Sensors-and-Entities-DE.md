@@ -23,7 +23,7 @@ Das HA-Gerät heißt `{Hersteller} {Modell}` (z. B. „VW ID.4"), Entitätsnamen
 
 | Key | Name | Beschreibung |
 |-----|------|--------------|
-| `home_kwh` | Heimladen kWh (gesamt) | Gesamt-kWh Heimladen — vollständige kumulative evcc-Historie. Bevorzugt evccs eigenes Ladelogbuch, selbst je Fahrzeug aufsummiert (direkt aus evccs `/api/sessions`, keine separate Integration nötig), dann evccs standortweite „gesamt geladene Energie"-Statistik (nur wenn für dieses Fahrzeug auch ein Wallbox-Zähler konfiguriert ist — diese Statistik ist nicht pro Fahrzeug), sonst Fallback auf den Wallbox-Energiezähler-Delta seit EV-Assistant-Einrichtung. `unknown` ohne konfigurierten Zähler oder evcc-Host. Attribute: `solaranteil_pct` (kWh-gewichteter Solaranteil über deine Heim-Ladesessions), `kosten_gesamt` (summierte Session-Kosten), `preis_je_kwh` (daraus abgeleitet) — kommen entweder aus evccs eigenem Session-Log (falls evcc einen aktiven Ladepunkt meldet, Schritt 3) oder, ohne evcc, aus der tick-basierten Solar-/Kosten-Schätzung (siehe [Konfiguration](Configuration-DE), Schritt 3 „Heimladen"), sofern dafür alle vier nötigen Sensoren konfiguriert sind. Trägt zusätzlich (nur mit evcc) das Live-Attribut `evcc_live` (Ladeleistung, Modus, SoC, Tarife, PV-/Netz-/Speicherleistung, Sitzungswerte — Quelle für den Übersicht (Beta)-Tab im Panel). Fremdladungen und Sessions ohne Daten aus einer der beiden Quellen fließen einfach nicht ein — keine Nullen, kein Raten. |
+| `home_kwh` | Heimladen kWh (gesamt) | Gesamt-kWh Heimladen — vollständige kumulative evcc-Historie. Bevorzugt evccs eigenes Ladelogbuch, selbst je Fahrzeug aufsummiert (direkt aus evccs `/api/sessions`, keine separate Integration nötig), dann evccs standortweite „gesamt geladene Energie"-Statistik (nur wenn für dieses Fahrzeug auch ein Wallbox-Zähler konfiguriert ist — diese Statistik ist nicht pro Fahrzeug), sonst Fallback auf den Wallbox-Energiezähler-Delta seit EV-Assistant-Einrichtung. `unknown` ohne konfigurierten Zähler oder evcc-Host. Attribute: `solaranteil_pct` (kWh-gewichteter Solaranteil über deine Heim-Ladesessions), `kosten_gesamt` (summierte Session-Kosten), `preis_je_kwh` (daraus abgeleitet) — kommen entweder aus evccs eigenem Session-Log (falls evcc einen aktiven Ladepunkt meldet, Schritt 3) oder, ohne evcc, aus der tick-basierten Solar-/Kosten-Schätzung (siehe [Konfiguration](Configuration-DE), Schritt 3 „Heimladen"), sofern dafür alle vier nötigen Sensoren konfiguriert sind. Trägt zusätzlich (nur mit evcc) das Live-Attribut `evcc_live` (Ladeleistung, Modus, SoC, Tarife, PV-/Netz-/Speicherleistung, Sitzungswerte — Quelle für den Seite „Übersicht" im Panel). Fremdladungen und Sessions ohne Daten aus einer der beiden Quellen fließen einfach nicht ein — keine Nullen, kein Raten. |
 | `home_cost` | Heimladen Kosten (gesamt) | Heimlade-Kosten — vollständige kumulative evcc-Historie. Bevorzugt die aus evccs eigenem Ladelogbuch aufsummierten Fahrzeugkosten (dieselbe Quelle wie bei `home_kwh` oben, am genauesten — evcc wendet den tatsächlichen Sitzungstarif an), dann evccs standortweite Durchschnittspreis-Statistik × kWh (gleiche Fahrzeug-Absicherung wie oben), sonst Fallback auf kWh × Heimstrompreis (kWh-gewichtet, wenn der Preis aus einer Live-Entität kommt — eine Preisspitze ohne jede Ladung verzerrt den Durchschnitt dann nicht). `unknown` ohne Zähler, evcc-Host oder Preis. |
 | `measured_efficiency` | Ladewirkungsgrad (gemessen) | Live-kalibrierter AC→Batterie-Wirkungsgrad aus Heimlade-Sitzungen. Attribute: `anzahl_sessions`, `benoetigte_sessions` (3), `einzelwerte_prozent`, `wird_verwendet`, `manueller_wert_prozent`. Diagnostisch. |
 
@@ -76,7 +76,7 @@ Alle Kilometerstand-Sensoren sind `entity_category: diagnostic`. Die Perioden- u
 
 ## Leasing-Kilometerbudget
 
-Rein additiv — Schritt 7 konfigurieren (`leasing_inkl_km` und `leasing_end_datum` beide gesetzt), um es zu aktivieren; sonst bleibt dieser Sensor `unknown` und der Leasing-Tab im Panel zeigt nur einen Einrichtungshinweis statt Inhalt.
+Rein additiv — Schritt 7 konfigurieren (`leasing_inkl_km` und `leasing_end_datum` beide gesetzt), um es zu aktivieren; sonst bleibt dieser Sensor `unknown` und die Leasing-Kachel im Panel bleibt ausgeblendet.
 
 | Key | Name | Beschreibung |
 |-----|------|--------------|
@@ -84,7 +84,7 @@ Rein additiv — Schritt 7 konfigurieren (`leasing_inkl_km` und `leasing_end_dat
 
 ## Ladekarten
 
-Rein additiv und komplett im Panel verwaltet (kein Config-Flow-Schritt) — siehe den Abschnitt "Ladekarten-Tab" in der [Panel-Tour](Panel-Tour-DE). Verwaltet Abo-Karten von Fremdlade-Anbietern mit monatlicher Grundgebühr (z.B. eine ADAC e-Charge Karte), unabhängig von einzelnen Ladungen.
+Rein additiv und komplett im Panel verwaltet (kein Config-Flow-Schritt) — siehe den Teil „Ladekarten" auf der Seite Einstellungen im [Panel-Rundgang](Panel-Tour-DE#einstellungen). Verwaltet Abo-Karten von Fremdlade-Anbietern mit monatlicher Grundgebühr (z.B. eine ADAC e-Charge Karte), unabhängig von einzelnen Ladungen.
 
 | Key | Name | Beschreibung |
 |-----|------|--------------|
@@ -92,7 +92,7 @@ Rein additiv und komplett im Panel verwaltet (kein Config-Flow-Schritt) — sieh
 
 ## Fahrzeugwartung
 
-Rein additiv und komplett im Panel verwaltet (kein Config-Flow-Schritt) — siehe den Abschnitt „Wartung-Tab" in der [Panel-Tour](Panel-Tour-DE). Verwaltet wiederkehrende Wartungspunkte (HU/TÜV, Inspektion, oder frei benannt) mit bis zu drei unabhängigen Fälligkeitskriterien pro Punkt — Kilometer-Intervall, Zeit-Intervall in *Monaten* und/oder festes Datum — je nachdem, was zuerst eintritt. Zeit-Intervalle rechnen mit echten Kalendermonaten (z.B. 31.01. + 1 Monat → 28./29.02., 24 Monate ab einem Monat → derselbe Monat 2 Jahre später), nicht mit einer 30-Tage-Näherung.
+Rein additiv und komplett im Panel verwaltet (kein Config-Flow-Schritt) — siehe den Teil „Wartung" auf der Seite Einstellungen im [Panel-Rundgang](Panel-Tour-DE#einstellungen). Verwaltet wiederkehrende Wartungspunkte (HU/TÜV, Inspektion, oder frei benannt) mit bis zu drei unabhängigen Fälligkeitskriterien pro Punkt — Kilometer-Intervall, Zeit-Intervall in *Monaten* und/oder festes Datum — je nachdem, was zuerst eintritt. Zeit-Intervalle rechnen mit echten Kalendermonaten (z.B. 31.01. + 1 Monat → 28./29.02., 24 Monate ab einem Monat → derselbe Monat 2 Jahre später), nicht mit einer 30-Tage-Näherung.
 
 | Key | Name | Beschreibung |
 |-----|------|--------------|
@@ -100,7 +100,7 @@ Rein additiv und komplett im Panel verwaltet (kein Config-Flow-Schritt) — sieh
 
 ## Nutzungsprofil
 
-Siehe den Abschnitt „Nutzungsprofil-Tab" in der [Panel-Tour](Panel-Tour-DE) für die zugrundeliegende Idee.
+Siehe die Seite „Profil & Analyse" im [Panel-Rundgang](Panel-Tour-DE#profil--analyse) für die zugrundeliegende Idee.
 
 | Key | Name | Beschreibung |
 |-----|------|--------------|

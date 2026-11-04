@@ -34,7 +34,7 @@ _Demodaten aus dem Projekt der Glow-Karte._
 - **[Konfiguration](Configuration-DE)** — der komplette 9-Schritte-Einrichtungs-Flow, jede Option erklärt.
 - **[Sensoren & Entitäten](Sensors-and-Entities-DE)** — jeder Sensor/Binärsensor dieser Integration, mit allen Attributen.
 - **[Dienste](Services-DE)** — jeder Service-Aufruf, mit Parametern.
-- **[Panel-Rundgang](Panel-Tour-DE)** — ein Tab-für-Tab-Rundgang durch das Seitenleisten-Panel/Dashboard.
+- **[Panel-Rundgang](Panel-Tour-DE)** — ein Rundgang durch das Seitenleisten-Panel (die Glow-Karte): ihre vier Seiten und was aus dem klassischen Panel wurde.
 - **[So funktioniert es (Diagramme)](How-It-Works-DE)** — sieben Diagramme: Überblick, Lade- und Fahrterkennung, Nutzungsprofil, Kennzahlen, Speicherung und Panel.
 
 ## Tiefere Einblicke
@@ -43,7 +43,6 @@ _Demodaten aus dem Projekt der Glow-Karte._
 - **[Ladesteuerung: ein Tag in Diagrammen](Charge-Control-Day-Walkthrough-DE)** — dieselbe Logik als Zeitleisten: ein Diagramm je Situation, mit allen Moduswechseln.
 - **[Fremdladungserkennung](External-Charge-Detection-Deep-Dive-DE)** — die exakte Zustandsmaschine hinter `ChargeDetector`: Sitzung starten/beenden, der Rekuperations-Schutz, das Zusammenführen fälschlich aufgeteilter Sitzungen und die Plausibilitätsprüfungen.
 - **[Nutzungsprofil & Recency-Weighting](Usage-Profile-Deep-Dive-DE)** — Live-SoC-Ratchet vs. Fahrtenbuch, das gleitende 8-Tage-Fenster-Modell, Urlaubs-Ausschluss und die Migration bestehender Installationen.
-- **[Anleitung: Panel anpassen](Panel-Customization-Guide-DE)** — eine praktische Anleitung zur Karten-Auswahl, Drag & Drop und Größenänderung im Beta-Panel.
 - **[Tipps und Tricks](Tips-and-Tricks-DE)** — Home-Assistant-Kniffe, die eine echte Grenze von EV Assistant umgehen, z.B. mehrere mögliche Fahrer bei der Fahrt-Ortserkennung ohne jede Code-Änderung.
 - **[Architektur & Mitwirken](Architecture-and-Contributing-DE)** — die Modul-Struktur, warum die Trennung engine/coordinator wichtig ist, und eine Schritt-für-Schritt-Anleitung zum Hinzufügen eines neuen Sensors.
 - **[FAQ / Fehlersuche](FAQ-Troubleshooting-DE)** — Einrichtungsprobleme sowie Verhaltensfragen, die aufkommen, sobald die automatische evcc-Steuerung läuft, z.B. „warum lädt das Auto gerade", „warum wurde nachts aus dem Netz geladen statt auf PV zu warten", „evcc zeigt `smart` statt `pv` an, ist das ein Bug".

@@ -23,7 +23,7 @@ The HA device is named `{Manufacturer} {Model}` (e.g. "VW ID.4"), so entity name
 
 | Key | Name | Description |
 |-----|------|-------------|
-| `home_kwh` | Home Charging kWh (total) | Total kWh charged at home — full evcc cumulative history. Prefers evcc's own session log aggregated per vehicle (fetched directly from evcc's `/api/sessions`, no separate integration needed), then evcc's site-wide "total charged energy" statistic (only if a wallbox meter is also configured for this vehicle — that statistic isn't per-vehicle), then falls back to the wallbox energy meter delta since ev_assistant setup. `unknown` without a configured meter or evcc host. Attributes: `solaranteil_pct` (kWh-weighted solar share across your home charging sessions), `kosten_gesamt` (summed session cost), `preis_je_kwh` (derived from the two) — sourced either from evcc's own per-session log (if evcc reports an active charge point, step 3) or, without evcc, from the tick-based solar/cost estimate (see [Configuration](Configuration), step 3 "Home Charging") if all four required sensors are configured for it. Also carries the live `evcc_live` attribute (charge power, mode, SoC, tariffs, PV/grid/battery power, session stats — the source for the panel's Overview (Beta) tab), only with evcc. External charges and sessions with no data from either source simply don't contribute — no zeros, no guessing. |
+| `home_kwh` | Home Charging kWh (total) | Total kWh charged at home — full evcc cumulative history. Prefers evcc's own session log aggregated per vehicle (fetched directly from evcc's `/api/sessions`, no separate integration needed), then evcc's site-wide "total charged energy" statistic (only if a wallbox meter is also configured for this vehicle — that statistic isn't per-vehicle), then falls back to the wallbox energy meter delta since ev_assistant setup. `unknown` without a configured meter or evcc host. Attributes: `solaranteil_pct` (kWh-weighted solar share across your home charging sessions), `kosten_gesamt` (summed session cost), `preis_je_kwh` (derived from the two) — sourced either from evcc's own per-session log (if evcc reports an active charge point, step 3) or, without evcc, from the tick-based solar/cost estimate (see [Configuration](Configuration), step 3 "Home Charging") if all four required sensors are configured for it. Also carries the live `evcc_live` attribute (charge power, mode, SoC, tariffs, PV/grid/battery power, session stats — the source for the panel's Overview page), only with evcc. External charges and sessions with no data from either source simply don't contribute — no zeros, no guessing. |
 | `home_cost` | Home Charging Cost (total) | Home-charging cost — full evcc cumulative history. Prefers the per-vehicle cost aggregated from evcc's own session log (same source as `home_kwh` above, most accurate — evcc applies the actual per-session tariff), then evcc's site-wide average-price statistic × kWh (same per-vehicle guard as above), then falls back to kWh × home electricity price (kWh-weighted if the price comes from a live entity — a price spike with zero charging during it doesn't skew the average). `unknown` without meter, evcc host, or price. |
 | `measured_efficiency` | Charge Efficiency (measured) | Live-calibrated AC→battery efficiency from home sessions. Attributes: `anzahl_sessions` (sample count), `benoetigte_sessions` (threshold: 3), `einzelwerte_prozent` (individual readings), `wird_verwendet` (active), `manueller_wert_prozent` (configured fallback). Diagnostic. |
 
@@ -76,7 +76,7 @@ All odometer sensors are `entity_category: diagnostic`. The period and LTS senso
 
 ## Leasing Mileage Budget
 
-Purely additive — configure step 7 (`leasing_inkl_km` and `leasing_end_datum` both set) to activate; otherwise this sensor stays `unknown` and the Leasing panel tab shows a setup hint instead of any content.
+Purely additive — configure step 7 (`leasing_inkl_km` and `leasing_end_datum` both set) to activate; otherwise this sensor stays `unknown` and the Leasing tile in the panel stays hidden.
 
 | Key | Name | Description |
 |-----|------|-------------|
@@ -84,7 +84,7 @@ Purely additive — configure step 7 (`leasing_inkl_km` and `leasing_end_datum` 
 
 ## Charging Cards
 
-Purely additive and entirely panel-managed (no config-flow step) — see the "Ladekarten tab" section in [Panel Tour](Panel-Tour). Track subscription cards from external-charging providers with a monthly base fee (e.g. an ADAC e-Charge card), independent of individual charges.
+Purely additive and entirely panel-managed (no config-flow step) — see the "Charging cards" part of the Settings page in the [Panel Tour](Panel-Tour#settings). Track subscription cards from external-charging providers with a monthly base fee (e.g. an ADAC e-Charge card), independent of individual charges.
 
 | Key | Name | Description |
 |-----|------|-------------|
@@ -92,7 +92,7 @@ Purely additive and entirely panel-managed (no config-flow step) — see the "La
 
 ## Vehicle Maintenance
 
-Purely additive and entirely panel-managed (no config-flow step) — see the "Wartung tab" section in [Panel Tour](Panel-Tour). Track recurring maintenance items (HU/TÜV, inspection, or freely named) with up to three independent due-date criteria per item — a km interval, a time interval in *months*, and/or a fixed date — whichever comes due first decides the status. Time intervals use real calendar-month arithmetic (e.g. Jan 31 + 1 month → Feb 28/29, 24 months from a given month → the same month 2 years later), not a 30-day approximation.
+Purely additive and entirely panel-managed (no config-flow step) — see the "Maintenance" part of the Settings page in the [Panel Tour](Panel-Tour#settings). Track recurring maintenance items (HU/TÜV, inspection, or freely named) with up to three independent due-date criteria per item — a km interval, a time interval in *months*, and/or a fixed date — whichever comes due first decides the status. Time intervals use real calendar-month arithmetic (e.g. Jan 31 + 1 month → Feb 28/29, 24 months from a given month → the same month 2 years later), not a 30-day approximation.
 
 | Key | Name | Description |
 |-----|------|-------------|
@@ -100,7 +100,7 @@ Purely additive and entirely panel-managed (no config-flow step) — see the "Wa
 
 ## Usage Profile
 
-See the "Usage Profile tab" section in [Panel Tour](Panel-Tour) for the underlying idea.
+See the "Profile & analysis" page in the [Panel Tour](Panel-Tour#profile--analysis) for the underlying idea.
 
 | Key | Name | Description |
 |-----|------|-------------|

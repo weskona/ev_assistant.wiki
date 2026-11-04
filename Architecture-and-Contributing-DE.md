@@ -16,7 +16,7 @@ Eine Tour durch die Struktur der Codebase, für alle, die den Code lesen oder et
 | `const.py` | Jede `CONF_*`/`DEFAULT_*`-Konstante, jeweils mit einem Kommentar, was sie steuert und warum sie ggf. standardmäßig aus/optional ist. |
 | `evcc_client.py` | Ein minimaler REST-Client für evccs eigene `/api/state`/`/api/sessions` — keine evcc-spezifische Logik über das reine Abrufen hinaus, degradiert bei jedem Fehler auf `None`/`[]`. |
 | `diagnostics.py` / `websocket_api.py` | Unterstützung für den Diagnose-Download bzw. die Websocket-Befehle des Panels. |
-| `frontend/ev-assistant-panel.js` | Das Seitenleisten-Panel — ein einzelnes Vanilla-JS Custom Element, kein Framework, kein Build-Schritt. |
+| `frontend/ev-assistant-glow-panel.js` / `frontend/mg-car-dashboard.js` | Das Seitenleisten-Panel: ein kleines Wrapper-Custom-Element, das die Glow-Karte einbettet. Die Kartendatei ist eine Kopie eines gepinnten Releases von [glow-dashboard](https://github.com/deepblue120/glow-dashboard) (`frontend/GLOW_VERSION`), wird per Workflow synchronisiert und nie von Hand bearbeitet; der Wrapper reicht die Panel-Konfiguration (`api_version`) an sie weiter. |
 
 ## Warum die Trennung engine/coordinator in der Praxis wichtig ist
 

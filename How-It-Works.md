@@ -62,9 +62,6 @@ More on retention under [Data Retention](Sensors-and-Entities#data-retention), a
 
 ## The panel
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/how-it-works/how-it-works-7-panel-map-en-dark.png">
-  <img alt="Panel map: eight tabs and what they show" src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/how-it-works/how-it-works-7-panel-map-en-light.png" width="760">
-</picture>
+<img alt="The Glow panel: four pages (Overview, Profile & analysis, Charging & costs, Settings)" src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/overview-en.png" width="760">
 
-Every tab in detail: [Panel Tour](Panel-Tour).
+Every page in detail: [Panel Tour](Panel-Tour).

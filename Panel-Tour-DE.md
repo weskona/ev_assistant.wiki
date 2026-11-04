@@ -1,106 +1,93 @@
-[🇬🇧 English](Panel-Tour) · 🇩🇪 Deutsch
+🇩🇪 Deutsch · [🇬🇧 English](Panel-Tour)
 
 # Panel-Rundgang
 
-EV Assistant registriert automatisch ein **Seitenleisten-Panel** — keine zusätzliche Einrichtung über die Integration selbst hinaus erforderlich. Sind mehrere Fahrzeuge (d.h. mehrere EV-Assistant-Integrationsinstanzen) angelegt, erscheint eine Fahrzeugauswahl in einer eigenen Zeile über der Tab-Leiste; jeder Tab zeigt dann die Daten des aktuell gewählten Fahrzeugs. Bei nur einem Fahrzeug bleibt die Auswahl komplett ausgeblendet.
-
-> Seit 0.99.67 ist das **Glow-Panel „EV Assistant“** das Haupt-Panel, siehe [der Abschnitt am Ende](#panel-ev-assistant-glow-haupt-panel-seit-09967). Die Tabs unten beschreiben das **klassische Panel** „EV Assistant (klassisch)“, das in einem späteren Release entfällt.
-
-## Tab „Übersicht (Beta)"
-
-Der Haupt-Dashboard-Tab, vollständig aus bereits vorhandenen Sensoren/Attributen aufgebaut (keine neuen Berechnungen): eine Hero-Karte für die bisherigen Kosten diesen Monat (mit dem Vormonats-Gesamtbetrag, sobald bekannt) neben einer Fahrzeug-SoC-Zeile, eine Wallbox-Statuskarte (immer dasselbe Layout unabhängig vom Zustand — lädt/verbunden/nicht verbunden — mit dem Live- bzw. letzten Solar-/Netz-Anteil, Modus sowie Min-/Ziel-SoC-Grenzen), eine Kennzahlen-Reihe (EUR/100 km, Ersparnis ggü. Verbrenner, CO2 gespart) sowie — als horizontale Proportionsbalken statt Tabellen — ein Verbrenner-Vergleich und die Ladeort-Aufschlüsselung. Modus-adaptiv: im [Lademodus](Configuration-DE) **Nur auswärts** werden Wallbox-Karte und Fahrzeug-SoC-Zeile durch die letzte bestätigte Fremdladung ersetzt (dort gibt es keine Wallbox), und die Ladeort-Aufschlüsselung wird durch eine reine AC/DC-Aufteilung der Fremdladung ersetzt (als Schätzung gekennzeichnet — siehe Sensor `charging_location_breakdown`). Karten/Zeilen für nicht zutreffende Werte werden komplett weggelassen statt leer oder als 0 angezeigt. *Eine Mehrmonats-Ausgabenhistorie (Balkendiagramm über abgeschlossene Vormonate) ist als Erweiterung geplant — die Rohdaten dafür existieren, sind aber noch nicht zu einer Reihe aggregiert, siehe CHANGELOG.*
-
-(Der Name „(Beta)" ist ein Überbleibsel aus der Zeit, als dieser Tab testweise neben einem separaten klassischen Übersicht-Tab lief — dieser ältere Tab wurde in 0.98.8 entfernt, nachdem dieser ihn vollständig abgelöst hatte.)
-
-Wartet eine Ladung oder Fahrt auf Bestätigung, erscheint oben in diesem Tab eine blinkende Pille ("1 offene Fremdladung" / "N offene Fahrten") — ein Klick öffnet ein Popup mit denselben Bestätigen/Verwerfen-Karten wie die "Laufende Erfassung"-Karte im Fahrzeug-Tab, ohne den Tab wechseln zu müssen.
-
-Seit 0.99.50 zeigt die Karte zuerst die Reichweite (km) und darunter klein SoC/kWh („Reichweite jetzt", „Mindestens bis morgen", „Ziel", „Maximal laden bis", „Sonne reicht für"; ebenso im Ladeplan-Popup und in der Wallbox-Zeile „Min-Limit · Ladelimit"); die Slider bleiben SoC, die technischen Begriffe stehen als Tooltip, ohne bekannten Verbrauch bleibt es bei % / kWh. Ist die [automatische evcc-Modus-/SoC-Steuerung](Automatic-evcc-Mode-Control-DE) aktiviert, zeigt eine zusätzliche Karte "Automatische Ladesteuerung" den gerade angesteuerten Modus, Min-/Ziel-SoC, den heutigen Rest-Bedarf (Tooltip zeigt die komplette PV-/Haus-Rechenkette), wie viel der PV-Prognose fürs Auto übrig bleibt, den Zeitpunkt der letzten tatsächlichen Schreibung, sowie einen Pause-Schalter — bei deaktivierter Funktion komplett ausgeblendet. Dieselbe Karte enthält auch die zugehörigen Einstellungen als Abschnitte: Max. Ziel-SoC, den Schalter für die wöchentliche Vollladung (Balancing), den Puffer-Regler (Min-/Ziel-SoC) und — seit 0.99.16 — den Abschnitt "Ladeplan" (siehe [Ladeplan](Automatic-evcc-Mode-Control-DE)), über den sich direkt im Panel eine Zielzeit-Deadline setzen/löschen lässt. Puffer-, Balancing- und Ladeplan-Abschnitt erscheinen, sobald evcc überhaupt konfiguriert ist (unabhängig davon, ob die profilbasierte Steuerung selbst aktiv ist); im Modus „Nur auswärts" ist die Karte nicht wählbar. „Ladeplan" ist keine eigene Karte mehr.
-
-Seit 0.99.52 arbeitet der Puffer-Regler bei bekanntem Verbrauch in km (Label „Puffer 30 km", darunter „ca. 4,8 kWh"; der Reset-Knopf löscht den Override; ohne bekannten Verbrauch bleibt er in %), die Nutzungsprofil-KPI „% Puffer" wird zu „km Puffer"; siehe [Puffer in km](Automatic-evcc-Mode-Control-DE#puffer-in-km). Seit 0.99.53 zeigt eine Statuszeile unter „Mindestens bis morgen" den Zustand des [sanften Nachladens](Automatic-evcc-Mode-Control-DE#sanftes-nachladen) („Nachladen ab Sonnenuntergang (ca. 18:40)", „Lädt sanft, fertig ca. 03:10", „Dringend: Frist 06:30").
-
-Ein "Anpassen"-Button (Zahnrad) erlaubt es, anzupassen, welche Karten angezeigt werden, in welcher Reihenfolge und in welcher Breite — siehe die [Anleitung: Panel anpassen](Panel-Customization-Guide-DE) für eine vollständige Anleitung.
-
-## Tab „Fahrzeug"
-
-Fahrzeugspezifisches Dashboard in einem Drei-Spalten-Layout:
-
-| Spalte | Inhalt |
-|--------|--------|
-| **Heimladen** | Heimlade-Gesamtwerte (kWh, EUR, Sitzungsanzahl, Ø Solaranteil), letzte Sitzungs-KPIs, vollständige evcc-Sitzungshistorie. Jeder Eintrag zeigt SOC Start→Ende, kWh, Ø Ladeleistung, EUR/kWh, Kosten, Solaranteil, Dauer und einen SOC-Balken. |
-| **Fremdladung** | Fremdladungs-Gesamtwerte, letzte Sitzungs-KPIs, editierbare Historie. Jeder Eintrag zeigt kWh, Ø Ladeleistung, Kosten und einen SOC-Balken; `start_fee`, `block_fee` und/oder `time_fee` zeigen jeweils als eigene Zeile neben dem Preis — manche Belege weisen mehrere gleichzeitig aus (z.B. eine pauschale Startgebühr plus eine Blockiergebühr fürs Stehenlassen, oder eine Zeitgebühr, die manche Schnelllade-Netze statt/zusätzlich zu kWh berechnen). Ein "Manuell erfassen"-Button neben der Historie-Überschrift öffnet ein Formular, um eine Ladung ganz ohne vorherige Erkennung nachzutragen — Start-/Endzeit, kWh, Preis, SoC Start/Ende und die optionalen Gebühren. |
-| **Fahrtenbuch** | Fahrt-Gesamtwerte, letzte Fahrt-KPIs (km, Route), editierbare Fahrthistorie. Jeder Eintrag mit bekanntem Verbrauch zeigt sowohl die Gesamt-kWh der Fahrt als auch die kWh/100km-Rate nebeneinander, damit die absolute Zahl nicht als Rate missverstanden wird. |
-
-Über den drei Spalten stellen zwei Balkendiagramme ("Ladeübersicht" und "Kostenübersicht") Heim- und Fremd-kWh/-Kosten im Zeitverlauf nebeneinander dar, dazu ein drittes Diagramm mit dem durchschnittlichen Heim-Solaranteil ("Solaranteil"). Modusabhängig wie die anderen Tabs: im Modus **nur zuhause** entfallen die Fremdladung-Spalte sowie die Fremd-Reihe/-Legende in den beiden Diagrammen. Im Modus **nur auswärts** entfallen die Heimladen-Spalte, die Heim-Reihe/-Legende sowie das komplette Solaranteil-Diagramm (Solar betrifft ausschließlich Heimladen). Der Modus **gemischt** (Standard) bleibt unverändert.
-
-## Nutzungsprofil-Tab
-
-Beantwortet "muss ich heute nachladen, oder reicht es, bis zum PV-Überschuss von morgen zu warten?" — komplett aus der eigenen Fahrhistorie, ohne manuelle Eingabe. Seit 0.99.51 zeigen das Balkendiagramm und die Kennzahlen („km verfügbar", „km benötigt morgen", „km PV-Prognose morgen") zuerst die Reichweite in km, die kWh stehen in der Beschriftung bzw. im Tooltip (Schätzung nach deinem realen Verbrauch im aktuellen Temperaturband; Haus- und Steckerprofil bleiben kWh bzw. Uhrzeiten; ohne bekannten Verbrauch bleibt es bei kWh). Ein Balkendiagramm zeigt den durchschnittlichen kWh-Verbrauch pro Wochentag (Mo–So), aus dem Fahrtenbuch abgeleitet: für jeden Wochentag Gesamt-kWh an diesem Wochentag ÷ Anzahl der seit der ersten erfassten Fahrt verstrichenen Tage dieses Wochentags (Tage ohne Fahrt zählen weiterhin mit 0 kWh, damit "fährt selten sonntags" den Sonntags-Schnitt korrekt nach unten zieht statt ignoriert zu werden). Braucht mindestens 7 Tage Fahrtenbuch-Historie, bevor überhaupt etwas angezeigt wird (siehe den Sensor `usage_profile` auf [Sensoren & Entitäten](Sensors-and-Entities-DE)); der heutige und der morgige Balken sind hervorgehoben. Unter dem Diagramm: aktuell verfügbare Akku-kWh (aus SoC × nutzbarer Kapazität), der typische Bedarf für morgen zzgl. konfiguriertem Puffer, und eine Klartext-Empfehlung. Falls `pv_forecast_entity` konfiguriert ist (siehe [Konfiguration](Configuration-DE), Schritt 6), wird zusätzlich die morgige PV-Ertragsprognose angezeigt und in die Empfehlung einbezogen — eine Lücke, die der Akku allein nicht deckt, muss dann nicht zwingend per Netzladung geschlossen werden, wenn genug Sonne erwartet wird.
-
-Darunter, als eigene Karte: das **Hausnutzungsprofil** (siehe `home_consumption_entity`/`battery_charge_entity` bzw. [automatische evcc-Modus-/SoC-Steuerung](Automatic-evcc-Mode-Control-DE)) — dasselbe Balkendiagramm-Prinzip, nur für den Hausverbrauch statt fürs Fahrzeug, inklusive Speicherladung falls konfiguriert (dann steht das im Untertitel). Erscheint erst, sobald `home_consumption_entity` konfiguriert ist; einzelne Wochentage, die noch nie beobachtet wurden, zeigen einen gestrichelten "–"-Balken statt fälschlich 0 kWh — anders als beim Fahrzeug-Profil oben braucht diese Karte keine vollen 7 Tage, um überhaupt etwas anzuzeigen, sie füllt sich Tag für Tag.
-
-Als dritte Karte zeigt das **Steckerprofil** (Steck-Zeitfenster, siehe den Sensor `plug_window` auf [Sensoren & Entitäten](Sensors-and-Entities-DE)) dasselbe Balkendiagramm-Prinzip noch einmal — aber für die Stunden pro Wochentag, die das Auto typischerweise an der Wallbox angesteckt ist, keinen Energiewert. Rein zur Beobachtung: hilft zu erkennen, wann Lade-Zeitfenster tatsächlich entstehen, ohne die automatische Steuerung oben zu beeinflussen. Seit 0.99.48 hat die Karte unter dem Diagramm den Abschnitt **Typische Abfahrt (Abstecken, morgens)**: eine Zeile mit der typischen Morgenabfahrt je Wochentag (`HH:MM`; `n/4`, solange weniger als 4 gültige Messungen vorliegen; `?` bei uneinheitlichen Zeiten; `–` ohne Messung; morgen und heute hervorgehoben) und eine Zeile für morgen mit typischer und frühester Zeit, Anzahl gültiger Messungen und Ausreißer, der Zahl der nicht gewerteten Urlaubstage und — seit 0.99.49 — dem „frühesten Wert inkl. Ausreißer“ mit der Zahl früher Ausreißer, sobald er früher als die früheste Zeit liegt (oder der Wochentag uneinheitlich ist), damit eine frühe Minderheit nicht hinter der typischen Zeit verschwindet. Der Aufbau dauert etwa 4 Wochen je Wochentag, angezeigt wird nur, was gemessen wurde. Seit 0.99.53 nutzt die Steuerung den frühesten Wert inklusive Ausreißer als Frist für das sanfte Nachladen (siehe [Automatische evcc-Modus-Steuerung](Automatic-evcc-Mode-Control-DE#sanftes-nachladen)). Ohne den Sensor `morning_departure` wird der Abschnitt nicht angezeigt.
-
-## Analyse-Tab
-
-Längerfristige Signale, die nicht auf die Fahrzeugkarte für den Alltag gehören: der Trend der gemessenen Batteriekapazität und die äquivalenten Vollzyklen (siehe `battery_capacity`/`equivalent_full_cycles` auf [Sensoren & Entitäten](Sensors-and-Entities-DE)), die Ladeort-Aufschlüsselung (Heim vs. Fremd — kWh, Kosten, Anteil, Preis/kWh, Heim-Solaranteil und ein fahrzeugweites EUR/100km, siehe `charging_location_breakdown`) inklusive einer AC/DC-Aufschlüsselung der Fremdladung, sobald sich mindestens eine Ladung einordnen lässt, eine horizontale Balken-Aufschlüsselung nach Ladenetz/Betreiber ("Verteilung nach Anbieter", siehe `anbieter` bei `charging_location_breakdown`), sobald mindestens zwei Anbieter-Buckets existieren, und im Modus **Nur zuhause** komplett ausgeblendet (dort fällt keine Fremdladung an), und — falls `outside_temp_entity` konfiguriert ist (Schritt 6) — ein Balkendiagramm des Durchschnittsverbrauchs je Temperaturband, mit der aktuellen Außentemperatur und ihrem aktiven Band daneben.
-
-**Fahrzeugkarte** (über den drei Spalten): Fahrzeugname, aktueller SOC mit farbkodiertem Balken (rot < 20 %, orange < 40 %, sonst grün), Kilometerstand, Durchschnittsverbrauch (kWh/100 km, aus der gesamten Energiebilanz seit Einrichtung — geladene kWh gesamt ÷ gefahrene km) und Ladewirkungsgrad. Darunter drei Spalten: ein kompaktes km-Grid (gefahrene km heute/Woche/Monat/Jahr links, gleitende Durchschnitte und Projektionen rechts), eine Kosten-Spalte (kombinierte Heim- + Fremdladekosten heute/Woche/Monat/Jahr, aus den Sensoren `cost_day`/`cost_week`/`cost_month`/`cost_year`) sowie der Verbrenner-Vergleich (Ersparnis, EV-Kosten, Verbrenner-Kosten, Kosten pro 100 km).
-
-**Balkendiagramme**: Ladeübersicht, Kostenübersicht und Solaranteil — umschaltbar zwischen Wochen-, Monats- und Jahresansicht mit Vor-/Zurück-Navigation. Beim Hovern über einen Balken erscheint ein Tooltip mit dem Wert (ersetzt die früheren Beschriftungen über den Balken, die in der Monatsansicht überlappten). Mobil-responsiv: auf Bildschirmen ≤ 600 px stapeln sich die drei Diagramme vertikal.
-
-**Karte "Wirtschaftlichkeit Netz-Zuschuss"**: visualisiert die [wirtschaftliche Kappung der Echtzeit-PV-Übersteuerung](Automatic-evcc-Mode-Control-DE) (`evcc_realtime_override_min_solar_share`) als Skala von der Einspeisevergütung bis zum Netzpreis, mit Markern für den aktuellen Mischpreis und die konfigurierte Schwelle — sichtbar sobald evcc Live-Tarife meldet, unabhängig davon, ob die Kappung selbst konfiguriert ist.
-
-**Zahlenformatierung**: Alle Werte im Panel richten sich nach der HA-Locale-Einstellung (`Einstellungen → Profil → Zahlenformat`) — keine manuelle Konfiguration nötig.
-
-## Leasing-Tab
-
-Erscheint erst in der Tab-Leiste, sobald der Leasing-Schritt konfiguriert ist (siehe `leasing_km_vor_ruecklauf` auf [Sensoren & Entitäten](Sensors-and-Entities-DE)) — kein separates Ausblenden nötig, wenn Leasing nicht genutzt wird. Zeigt Vertragsbeginn/-ende, vergangene/verbleibende Tage, gefahrene km seit Vertragsbeginn gegen den Soll-Wert bis heute, sowie die insgesamt noch erlaubten km bis Vertragsende, dazu — falls konfiguriert — den Preis je Mehr-/Minderkilometer und die vertragliche Toleranz (Freibetrag für Mehr-/Minderkilometer). Ist eine Toleranz gesetzt, trägt die Euro-Zeile den Zusatz „(innerhalb Toleranz)", solange die Abweichung komplett kostenfrei ist, bzw. „(nach Toleranz)", sobald nur der Teil darüber berechnet wird. Ein Fortschrittsbalken zeigt den tatsächlichen Kilometerstand gegen die insgesamt inkludierten km, mit einer Markierung, wo der lineare Plan dich heute erwartet. Darunter die lineare und die rollierende Projektion nebeneinander (Ø km/Tag, erwarteter Endstand, projizierte Mehr-/Minder-km und — nur falls konfiguriert — die Euro-Schätzung), plus das verbleibende Tagesbudget. Fehlende Werte (z.B. noch kein rollierendes Tempo, kein Preis für eine Gutschrift hinterlegt) werden ausgeblendet statt als 0 oder „n/a" angezeigt.
-
-## Ladekarten-Tab
-
-Immer in der Tab-Leiste sichtbar (damit man überhaupt einen Ort findet, um die erste Karte anzulegen), zeigt aber einen schlichten Hinweis statt jeglichem Inhalt, solange keine Ladekarte existiert. Karten direkt im Panel anlegen/bearbeiten/löschen — Name, monatliche Gebühr, Startdatum und ein optionales Enddatum (ein geleertes Enddatum reaktiviert eine gekündigte Karte). Jede Karte zeigt ihre aktuelle Gebühr, ihren Preisverlauf und die bisher aufgelaufenen Kosten; ein „Preisänderung"-Mini-Formular fügt eine neue Gebührenstufe hinzu (z.B. sobald ein reduzierter Einführungspreis endet), mit einer Lösch-Aktion je Stufe außer der frühesten. Eine KPI oben summiert alle Karten. Die Erfassen-/Bearbeiten-Formulare für Fremdladungen bekommen ein „Ladekarte"-Dropdown, sobald mindestens eine Karte existiert, um optional zu notieren, welche Karte für eine Ladung verwendet wurde (als 🎫-Badge in der Historie sichtbar) — rein informativ, ohne Einfluss auf jede Kostenberechnung.
-
-Getrennt davon haben dieselben Formulare (plus die Bestätigen-Karte für offene Fremdladungen) auch ein „Anbieter"-Feld — Freitext, mit Vorschlägen bereits verwendeter Namen — für das Ladenetz/den Betreiber selbst (z.B. „EnBW", „Ionity"), als 🏢-Badge in der Historie sichtbar. Nicht verwechseln: eine Ladekarte ist WOMIT bezahlt wurde, der Anbieter ist WO geladen wurde — eine Ladung kann beides, eines von beiden oder keines haben, und beide werden völlig unabhängig voneinander erfasst (siehe `anbieter` bei `charging_location_breakdown` sowie die Karte „Verteilung nach Anbieter" oben).
-
-## Wartung-Tab
-
-Immer in der Tab-Leiste sichtbar, zeigt aber einen schlichten Hinweis statt jeglichem Inhalt, solange kein Wartungspunkt existiert. Das Anlegen-Formular (und das Bearbeiten-Formular je Punkt) ist in Gruppen gegliedert: Grunddaten (optionale Vorlage + Name), Fälligkeit (die drei Kriterien — mindestens eines Pflicht, es gilt was zuerst eintritt), Letzter Service (km + Datum), Erinnerung (optionaler Vorwarnzeit-Override je Punkt) und Kosten — statt einer flachen Feldreihe. Die Vorlagenwahl im Anlegen-Formular füllt nicht nur Standardwerte vor, sondern zeigt auch nur die Felder, die diese Vorlage tatsächlich braucht (siehe [Fahrzeugwartung](Sensors-and-Entities-DE)) — „eigene" (keine Vorlage) zeigt alles. Jeder Punkt in der Liste zeigt eine Status-Ampel (OK/bald fällig/überfällig), das frühest fällige Kriterium („zuerst fällig: in X Tagen (Datum)"), eine eigene Restkilometer-Zeile, falls zusätzlich ein km-Intervall konfiguriert ist („noch X km bis Y km", weggelassen falls das die Primärzeile nur duplizieren würde), die konfigurierten Kriterien, den letzten Service und optional Kosten. Aktionen je Punkt: als erledigt markieren (setzt den letzten Service auf den heutigen Kilometerstand/das heutige Datum zurück, und bei einem HU/TÜV-artigen Punkt schiebt es zusätzlich das feste Fälligkeitsdatum um das konfigurierte Intervall weiter), bearbeiten, löschen oder pausieren (nimmt den Punkt aus der Fälligkeits-Zählung heraus, ohne ihn zu löschen).
-
-## Einstellungen-Tab
-
-Sammelstelle für übergreifende, selten genutzte Aktionen. **Fahrzeugbild** (oberste Karte): ein optionales Bild des Fahrzeugs hochladen (JPEG/PNG/WebP, bis 10 MB), die Vorschau ansehen und es wieder entfernen — es läuft über den Home-Assistant-Standard-Upload und die Services `set_vehicle_image`/`clear_vehicle_image` (siehe [Services](Services-DE); der Vertrag für externe Karten wie Glow steht bei [Sensoren und Entitäten](Sensors-and-Entities-DE#fahrzeugbild-für-externe-karten)). Das Panel selbst zeigt das Bild nicht an. **Ereignisprotokoll**: neben einem Download-Button (siehe `export_event_log` bei [Services](Services-DE)) für die letzten ca. 14 Tage des persistenten Ereignisprotokolls — eine Text-Datei zum Anhängen an einen Bug-Report — eine scrollbare, quasi-live Ansicht desselben Protokolls direkt in der Karte (neueste zuerst, aufgefrischt sobald der Tab offen ist und der letzte Abruf länger als 30 Sekunden zurückliegt). Ein Kategorie-Dropdown (aus den tatsächlich vorkommenden Kategorien aufgebaut, keine feste Liste) und eine Freitextsuche (durchsucht Text und Kategorie) filtern die Ansicht — die Filterauswahl bleibt über die periodische Auffrischung hinweg erhalten. **Kennzahlen seit Einrichtung**: ein „Zurücksetzen…"-Umschalter blendet ein kleines Formular ein (optionale kWh-/Kosten-/km-Felder, siehe `reset_lifetime_kpis` bei [Services](Services-DE)), um die „seit Einrichtung"-Basiswerte hinter Verbrauch (kWh/100km), Savings und CO2-Ersparnis zurückzusetzen oder manuell zu korrigieren — für den Fall, dass sie durch fehlerhafte Sensordaten in den ersten Tagen nach Einrichtung verzerrt wurden. Fahrtenbuch, Ladehistorie, Leasing-Budget und Wartungsplan bleiben unberührt, die nutzen eigene, unabhängige Basiswerte. **Nicht rückgängig machbar.**
-
-**Datensicherung**: „Backup erstellen" lädt den kompletten persistenten Datenstand (Fahrtenbuch, Ladehistorie, Ladekarten, Wartungsplan, alle „seit Einrichtung"-Anker, Ereignisprotokoll — aber nie die Konfiguration) als JSON-Datei herunter (siehe `export_backup` bei [Services](Services-DE)). „Datei auswählen…" liest ein zuvor heruntergeladenes Backup wieder ein (komplett client-seitig gelesen, landet nirgends außer im Service-Aufruf) — sieht es wie ein gültiges Backup aus, erscheint ein Formular, das zur Bestätigung die exakte Eingabe von „WIEDERHERSTELLEN" verlangt, bevor der Wiederherstellen-Button aktiv wird, da hier wirklich alles ersetzt wird (siehe `restore_backup` bei [Services](Services-DE)). Vorher wird automatisch ein Sicherheits-Backup des aktuellen Stands angelegt, danach lädt die Integration neu.
-
-**Sichtbare Tabs**: Checkboxen, um Leasing, Ladekarten und/oder Wartung aus der Tab-Leiste auszublenden, falls ungenutzt (siehe `set_hidden_tabs` bei [Services](Services-DE)) — die Leasing-Checkbox erscheint nur, wenn überhaupt ein Leasing-Vertrag konfiguriert ist, da er sonst schon von selbst ausgeblendet ist (siehe Leasing-Tab oben). Wird der gerade offene Tab dabei ausgeblendet, wechselt das Panel automatisch zu Übersicht (Beta).
-
-## Panel „EV Assistant“ (Glow, Haupt-Panel seit 0.99.67)
-
-Der Seitenleisten-Eintrag **„EV Assistant“** (`/ev-assistant-glow`, Symbol `mdi:ev-station`) ist seit 0.99.67 das **Haupt-Panel** und steht als erster Eintrag in der Seitenleiste (Home Assistant sortiert die Einträge nach Titel; du kannst sie selbst umordnen). Er zeigt die Glow-Karte (`mg-car-dashboard`) aus [deepblue120/glow-dashboard](https://github.com/deepblue120/glow-dashboard). Das **klassische Panel** (`/ev-assistant`, die oben beschriebenen Tabs) gibt es weiterhin als „EV Assistant (klassisch)“, es zeigt einen Hinweis, dass es in einem späteren Release entfällt, und die URLs beider Panels bleiben unverändert.
+EV Assistant registriert automatisch **ein Seitenleisten-Panel** — keine zusätzliche Einrichtung über die Integration hinaus. Der Seitenleisten-Eintrag **„EV Assistant"** (`/ev-assistant`, Icon `mdi:ev-station`) zeigt die **Glow-Karte** (`mg-car-dashboard`) aus [deepblue120/glow-dashboard](https://github.com/deepblue120/glow-dashboard). Seit 0.99.76 ist es das **einzige** Panel; das frühere klassische Panel wurde entfernt (siehe [Was aus dem klassischen Panel wurde](#was-aus-dem-klassischen-panel-wurde)).
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/uebersicht.png" alt="Übersicht des Glow-Panels" width="100%">
 </p>
 
-Die Karte hat vier Seiten:
-- **Übersicht** — das Fahrzeug mit SoC und Status, Live-Werte, das **Lademanagement** (Modus, Ladestrom, Mindestladung, Ladeplan, Vollladung, Mindest-PV-Anteil und die automatische Modus-Steuerung, siehe [Automatische evcc-Modus-/SoC-Steuerung](Automatic-evcc-Mode-Control-DE)), das Fahrtenbuch, die Ladehistorie, Leasing und der Verbrauch.
-- **Profil & Analyse** — das Nutzungsprofil je Wochentag, der Bedarf für morgen und die typische Abfahrt (siehe [Nutzungsprofil im Detail](Usage-Profile-Deep-Dive-DE)) sowie Auswertungen zu deinem Verbrauch.
-- **Laden & Kosten** — die Ladungen eines gewählten Zeitraums mit Summen und Vergleich zum Vorzeitraum und die Autarkie mit der Ersparnis beim Heimladen.
-- **Einstellungen** — Wartung, Ladekarten, Urlaub (auch rückwirkend), Fahrzeugbild, Datensicherung (Sicherung und Wiederherstellung, Fahrtenbuch mit CSV-/JSON-Export und -Import, Zurücksetzen der „seit Einrichtung“-Kennzahlen) und das **Ereignisprotokoll** (Download und Live-Ansicht).
+Bei mehr als einem Fahrzeug (mehr als ein EV-Assistant-Integrations-Eintrag) öffnet ein Pfeil neben dem Fahrzeugnamen die Fahrzeugauswahl; jede Seite zeigt die Daten des gewählten Fahrzeugs. Bei einem einzigen Fahrzeug bleibt sie unauffällig.
+
+Die Karte hat vier Seiten, umgeschaltet in der Leiste oben:
+
+| Seite | Wofür |
+|---|---|
+| [Übersicht](#übersicht) | Das Fahrzeug jetzt: Ladestand, Reichweite, Status, Laden live, Verlauf, Lademanagement, Fahrtenbuch, Leasing/Nutzung. |
+| [Profil & Analyse](#profil--analyse) | Deine Woche, was morgen gebraucht wird und längerfristige Auswertungen. |
+| [Laden & Kosten](#laden--kosten) | Alle Ladungen eines gewählten Zeitraums mit Summen, Aufschlüsselung und Vergleich mit einem Verbrenner. |
+| [Einstellungen](#einstellungen) | Wartung, Ladekarten, Urlaub, Fahrzeugbild, Datensicherung, Ereignisprotokoll. |
+
+## Übersicht
+
+- **Fahrzeug**: Name, Ladestand mit Balken und Reichweite, der Status (fährt / angesteckt / lädt), letzte Fahrt, letzte Ladung und Kennzahlen (Ø Verbrauch, Kilometerstand, Kosten im Jahr, Ersparnis gesamt).
+- **Laden**: die laufende Ladung — bisher geladene kWh, Leistung, Strom je Phase, Dauer, Solaranteil (Ring), Aufteilung PV/Netz, Kosten und Preis. Ein Menü-Knopf daneben öffnet das Lademodus-Menü.
+- **Verlauf**: Balken der geladenen Energie je Tag/Stunde (6 h, 24 h, 3 d, 7 d, 30 d), aufgeteilt in PV/Akku und Netz, mit der Ladestandskurve darüber.
+- **Lademanagement** (braucht evcc, siehe [Automatische evcc-Modus-/SoC-Steuerung](Automatic-evcc-Mode-Control-DE)): der Modus — *Automatisch* (EV Assistant steuert evcc aus deinem Nutzungsprofil), *Manuell* (Smart · aus / 1x / immer oder Schnell), *Vollladen* (die wöchentliche Balancing-Ladung) — dazu das **Ladelimit**, der **Mindest-Solaranteil** der wirtschaftlichen Kappung, der **Puffer** (in km, wenn der Verbrauch bekannt ist, siehe [Puffer in km](Automatic-evcc-Mode-Control-DE#puffer-in-km)) und der **Ladeplan**: ein Ziel (in % oder km) und eine Zeit, direkt in der Karte gesetzt und gelöscht.
+- **Fahrtenbuch**: die letzten Fahrten; der Pfeil öffnet die vollständige Liste mit Bearbeiten, Löschen und manuellem Eintragen einer Fahrt.
+- **Leasing / Nutzung**: mit Leasing-Vertrag das Kilometerbudget (noch erlaubte Kilometer, verbleibendes Tagesbudget, eine Markierung, wo laut linearem Plan heute der Stand sein sollte); sonst die Nutzungswerte. Ohne Vertrag bleibt der Leasing-Teil ausgeblendet (siehe `leasing_km_vor_ruecklauf` auf [Sensoren & Entitäten](Sensors-and-Entities-DE)).
+
+**Offene Ladungen und Fahrten.** Wartet eine Ladung oder Fahrt auf Bestätigung, weist die Karte darauf hin, und ein Dialog lässt dich sie bestätigen (mit den echten kWh/dem echten Preis vom Beleg, Ladekarte und Anbieter) oder verwerfen. „Alle Ladungen" listet jede Ladung; dort lassen sie sich später bearbeiten oder löschen.
+
+## Profil & Analyse
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/profil-analyse.png" alt="Profil & Analyse" width="49%">
-  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/laden-kosten.png" alt="Laden & Kosten" width="49%">
-  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/einstellungen.png" alt="Einstellungen und Wartung" width="49%">
-  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/handy.png" alt="Handy-Ansicht" width="49%">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/profil-analyse.png" alt="Profil & Analyse" width="100%">
 </p>
 
-_Demodaten aus dem Projekt der Glow-Karte._
+- **Deine Woche**: je Wochentag das durchschnittliche Fahren (Reichweite in km, kWh im Tooltip), der Hausverbrauch, die Stunden, die das Fahrzeug typischerweise angesteckt ist, und die typische **Abfahrt** am Morgen (`HH:MM`; `n/4`, solange weniger als 4 gültige Messungen vorliegen; `?` bei uneinheitlichen Zeiten; `–` ohne Messung). Morgen und heute sind hervorgehoben. Siehe [Nutzungsprofil im Detail](Usage-Profile-Deep-Dive-DE) und die Sensoren `usage_profile`, `house_usage_profile`, `plug_window`, `morning_departure` auf [Sensoren & Entitäten](Sensors-and-Entities-DE). Das Fahrzeugprofil braucht mindestens 7 Tage Fahrtenbuch, bis etwas erscheint; das Hausprofil füllt sich Tag für Tag, ein nie beobachteter Wochentag bleibt leer statt 0 zu zeigen.
+- **Morgen**: eine Empfehlung in Klartext („Laden kann warten"), was verfügbar ist, was morgen gebraucht wird, der Puffer, wie viel vom prognostizierten PV-Ertrag für das Auto übrig bleibt (braucht `pv_forecast_entity`, siehe [Konfiguration](Configuration-DE)) und wie lange die Energie laut Profil reicht.
+- **Analyse** (Kachel antippen für Details): Batteriekapazität und Vollzyklen, Verbrauch nach Außentemperatur (braucht `outside_temp_entity`), Kosten je 100 km, Autarkie (der Dialog zeigt den PV-Anteil deines Heimladens und dessen Ersparnis), die Ladeorte (Heim gegen Fremd, mit AC/DC-Aufteilung), Schnellladen und der Top-Anbieter (`charging_location_breakdown`).
+- **Netz-Zuschuss**: die [wirtschaftliche Kappung](Automatic-evcc-Mode-Control-DE) als Skala von der Einspeisevergütung bis zum Netzpreis, mit dem aktuellen Mischpreis und der Schwelle — sichtbar, sobald evcc Live-Tarife meldet.
 
-Einzelheiten:
-- **Konfiguration:** Das Panel reicht seine Konfiguration (Fahrzeugauswahl, Entitäten, Config-Entry, evcc-Fahrzeugname) zusammen mit `api_version` (derzeit `1`) an die Karte weiter. Die Karte vergleicht sie mit der erwarteten Version und warnt bei Abweichung.
-- **Sprache (Karte ab v3.5.29):** Die Karte folgt der Home-Assistant-Benutzersprache (`hass.locale.language`): `en…` zeigt Englisch, alles andere Deutsch. Das klassische Panel ist nur Deutsch.
-- **Schrift:** Die Karte bringt ihre Schrift („Outfit“) selbst mit, es gibt keine Anfrage an Google Fonts, und sie sieht auch ohne Internet gleich aus.
-- **Kartenkopie:** Die Integration liefert die Kartendatei mit. Die Version steht in `frontend/GLOW_VERSION`; die Datei wird aus glow-dashboard synchronisiert und in diesem Repository nie von Hand geändert (siehe [Architektur und Mitwirken](Architecture-and-Contributing-DE)).
-- **Nicht im Glow-Panel:** die Layout-Optionen des klassischen Panels (ausblendbare Tabs, Panel-Layout, Dienste `set_hidden_tabs` / `set_panel_layout`) und einige Ausreißer-Details des Steckerprofils.
-- **Falls es nicht erscheint:** Im Log steht „EV Assistant Glow-Panel konnte nicht registriert werden“; das klassische Panel läuft in jedem Fall weiter.
+## Laden & Kosten
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/laden-kosten.png" alt="Laden & Kosten" width="100%">
+</p>
+
+- **Zeitraum**: Tag, Woche, Monat, Jahr oder Gesamt, mit Vor/Zurück-Navigation.
+- **Geladen**: Balken je Tag nach Quelle (Heim PV, Heim Netz, Fremd AC, Fremd DC) sowie Energie, Kosten, Ø Preis, Strecke, Verbrauch und EUR/100 km — jeweils im Vergleich zum Vorzeitraum.
+- **Aufschlüsselung**: kWh, Kosten und Preis je Quelle, inklusive Ladekarten-Gebühren. Heim-PV wird mit der Einspeisevergütung bewertet, der Rest der Heimkosten zählt als Netz.
+- **Ladungen im Zeitraum**: sortierbar nach Datum, Menge oder Kosten; antippen öffnet die Ladung.
+- **Vergleich Verbrenner**: Ersparnis im Zeitraum und seit Einrichtung, EUR/100 km gegen den Verbrenner, eingesparte Liter und CO₂ (aus den Einstellungen des Vergleichs, siehe [Konfiguration](Configuration-DE)).
+
+## Einstellungen
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/einstellungen.png" alt="Einstellungen und Wartung" width="100%">
+</p>
+
+- **Wartung**: wiederkehrende Punkte (HU/TÜV, Inspektion, Reifenwechsel oder frei benannt) mit Status (OK / bald fällig / überfällig), dem zuerst fälligen Kriterium, dem letzten Service und optionalen Kosten; als erledigt markieren, bearbeiten, löschen. Siehe den Sensor `wartung_faellig` und die `*_maintenance`-Dienste auf [Dienste](Services-DE).
+- **Ladekarten**: Abo-Karten von Fremdlade-Anbietern mit monatlicher Gebühr, Startdatum und optionalem Enddatum, Preisstufen (z. B. wenn ein reduzierter Einführungspreis endet) und den aufgelaufenen Kosten. Eine Karte ist *womit du bezahlt hast*; das Feld **Anbieter** einer Ladung ist *wo du geladen hast*, und eine Ladung kann eines, beides oder keines haben (siehe `anbieter` bei `charging_location_breakdown`).
+- **Urlaub**: startet einen Urlaub (auch rückwirkend), damit die Tage nicht ins Nutzungsprofil zählen und die evcc-Steuerung pausiert (`urlaub_entity`, siehe [Konfiguration](Configuration-DE)).
+- **Fahrzeugbild**: ein optionales Bild hochladen (JPEG/PNG/WebP, bis 10 MB); Metadaten wie GPS werden entfernt. Das Bild läuft über den Standard-Upload von Home Assistant und die Dienste `set_vehicle_image` / `clear_vehicle_image` (siehe [Dienste](Services-DE); der Vertrag für externe Karten steht auf [Sensoren und Entitäten](Sensors-and-Entities-DE#fahrzeugbild-für-externe-karten)).
+- **Daten**: *Backup* lädt den kompletten persistenten Datenstand (Fahrtenbuch, Ladehistorie, Ladekarten, Wartungsplan, alle „seit Einrichtung"-Anker, Ereignisprotokoll — nie die Konfiguration) als JSON-Datei; *Wiederherstellen* liest eine solche Datei zurück und ersetzt alles (vorher wird automatisch ein Sicherheits-Backup erstellt, danach lädt die Integration neu, siehe `export_backup` / `restore_backup` auf [Dienste](Services-DE)). Das **Fahrtenbuch** lässt sich als CSV/JSON exportieren und importieren. Die **Kennzahlen seit Einrichtung** lassen sich zurücksetzen oder von Hand korrigieren, falls schlechte Sensordaten sie verfälscht haben (nicht umkehrbar, siehe `reset_lifetime_kpis`).
+- **Ereignisprotokoll**: die letzten ca. 14 Tage des persistenten Ereignisprotokolls (Moduswechsel, erkannte/bestätigte/verworfene Ladungen und Fahrten, Repair-Issue-Übergänge) als Live-Ansicht und als Download für Fehlerberichte (siehe `export_event_log` auf [Dienste](Services-DE)).
+
+## Was aus dem klassischen Panel wurde
+
+Das klassische Panel „EV Assistant (klassisch)" wurde in **0.99.76** entfernt (Issue #12). Wohin seine Tabs gewandert sind:
+
+| Früherer Tab | Jetzt |
+|---|---|
+| Übersicht (Beta) | Übersicht |
+| Fahrzeug (Heim-/Fremdladen, Fahrtenbuch) | Übersicht (Fahrtenbuch, Ladehistorie) und Laden & Kosten |
+| Nutzungsprofil | Profil & Analyse |
+| Analyse | Profil & Analyse und Laden & Kosten |
+| Leasing | Leasing-Kachel auf der Übersicht |
+| Ladekarten, Wartung | Einstellungen |
+| Einstellungen | Einstellungen |
+
+Ersatzlos entfallen sind die Möglichkeiten, **Tabs auszublenden** und die **Karten umzusortieren** (die Dienste `set_hidden_tabs` und `set_panel_layout` wurden entfernt; Automationen, die sie aufrufen, müssen diese Aufrufe loswerden). Einige Anzeigen des klassischen Panels fehlen der Karte noch und sind bei der Glow-Karte angefragt (die Daten liegen weiter an den Sensoren): die Ausreißer-Details der typischen Morgen-Abfahrt, die km-Werte der Ladesteuerung (`min_km`, `target_km`, …) und der Zustand des [sanften Nachladens](Automatic-evcc-Mode-Control-DE#sanftes-nachladen). Stand: [#12](https://github.com/weskona/ev_assistant/issues/12).
+
+## Technische Details
+
+- **Konfiguration**: das Panel reicht seine Konfiguration (Fahrzeugauswahl, Entitäten, Config-Entry, evcc-Fahrzeugname) an die Karte weiter, zusammen mit `api_version` (derzeit `1`). Die Karte vergleicht sie mit der Version, die sie erwartet, und warnt bei Abweichung.
+- **Sprache**: die Karte folgt der Home-Assistant-Benutzersprache (`hass.locale.language`): `en…` zeigt Englisch, alles andere Deutsch. Zahlen und Datumsformate folgen deiner HA-Ländereinstellung.
+- **Schrift**: die Karte bringt ihre Schrift („Outfit") mit; sie fragt Google Fonts nicht an und sieht auch ohne Internet gleich aus.
+- **Kopie der Karte**: die Integration liefert die Kartendatei mit. Die Version steht in `frontend/GLOW_VERSION`; die Datei wird aus glow-dashboard synchronisiert und in diesem Repository nie von Hand bearbeitet (siehe [Architektur & Mitwirken](Architecture-and-Contributing-DE)). Die Karte funktioniert auch eigenständig als Lovelace-Karte aus glow-dashboard.
+- **Wenn es nicht erscheint**: im Home-Assistant-Log steht „EV Assistant Panel konnte nicht registriert werden" (eine Warnung mit Grund). Nach einem Update die Seite hart neu laden (Strg+Umschalt+R) oder die Companion-App neu starten; das Panel hängt der URL einen Cache-Schlüssel aus der Änderungszeit der Kartendatei an.
+
+_Demodaten aus dem Glow-Karten-Projekt; einige Screenshots zeigen die deutsche Oberfläche._

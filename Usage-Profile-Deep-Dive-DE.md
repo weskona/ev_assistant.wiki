@@ -6,7 +6,7 @@ Wie ev_assistant den typischen Tagesbedarf des Fahrzeugs (und optional des Hause
 
 ## Zwei Quellen, ein Zweck
 
-- **`usage_profile()`** — aus dem Fahrtenbuch abgeleitet (`verbrauch_kwh` je Fahrt, oder `km × vehicle_avg_consumption` als Schätzung). Das zeigen die Panel-Karte „Nutzungsprofil" und die Sensoren `usage_profile`/`usage_profile_tomorrow` — eine einfache, rein fahrtbasierte Sicht.
+- **`usage_profile()`** — aus dem Fahrtenbuch abgeleitet (`verbrauch_kwh` je Fahrt, oder `km × vehicle_avg_consumption` als Schätzung). Das zeigen die Karte „Deine Woche" auf der Seite Profil & Analyse des Panels und die Sensoren `usage_profile`/`usage_profile_tomorrow` — eine einfache, rein fahrtbasierte Sicht.
 - **`vehicle_discharge_usage_profile()`** — aus einem **Live-SoC-Ratchet**, der den *gesamten* Netto-Verbrauch des Fahrzeugs (Fahren **und** Standby-Verbrauch, z.B. Klimatisierung im Stand) fortlaufend aus jedem SoC-Messwert verfolgt. Das ist das Profil, das tatsächlich die [automatische evcc-Modus-Steuerung](Automatic-evcc-Mode-Control-DE) speist — reine Fahrtwerte würden Standby-Verbrauch und kurze Fahrten übersehen, deren SoC-Abfall erst später, im Stand zwischen den Fahrten, gemeldet wird.
 
 Bis zum 24.09.2026 fiel das Steuerungs-Profil für jeden Wochentag, den der Live-Tracker noch nicht beobachtet hatte (hauptsächlich die ersten 1-2 Wochen nach Einrichtung), auf den Fahrtenbuch-Wert zurück. Dieser Fallback wurde komplett entfernt (0.98.2) statt repariert, weil er Urlaubstage nicht ausschloss wie der Live-Tracker es tut, und dafür eine eigene Urlaubs-Korrekturlogik gebraucht hätte — eine frische Installation behandelt einen noch nicht beobachteten Wochentag jetzt einfach als 0 kWh Bedarf, bis der Tracker aufgeholt hat, was etwa zwei Wochen dauert.
