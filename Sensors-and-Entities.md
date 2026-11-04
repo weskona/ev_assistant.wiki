@@ -4,6 +4,8 @@
 
 The HA device is named `{Manufacturer} {Model}` (e.g. "VW ID.4"), so entity names appear as `{Device} {Sensor}`.
 
+Which services, entities and interfaces stay stable from 1.0 is listed in [Stable interfaces](https://github.com/weskona/ev_assistant/blob/main/docs/stable-interfaces.md).
+
 ## External Charging
 
 | Key | Name | Description |

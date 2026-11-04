@@ -4,6 +4,8 @@
 
 Das HA-Gerät heißt `{Hersteller} {Modell}` (z. B. „VW ID.4"), Entitätsnamen erscheinen daher als `{Gerät} {Sensor}`.
 
+Welche Dienste, Entitäten und Schnittstellen ab 1.0 stabil bleiben, steht in der [Liste der stabilen Schnittstellen](https://github.com/weskona/ev_assistant/blob/main/docs/stable-interfaces.de.md).
+
 ## Fremdladung
 
 | Key | Name | Beschreibung |
