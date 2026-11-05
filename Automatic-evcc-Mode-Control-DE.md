@@ -130,7 +130,7 @@ Seit 0.99.53 (Option, Standard an; aus = exakt das bisherige Verhalten) wird ein
 - **`min_soc` 0 im entschärften Fall:** evccs eigener Min-SoC lädt unabhängig vom Modus sofort mit voller Leistung, deshalb wird genau dann `min_soc = 0` geschrieben. evccs eigenes Sicherheitsnetz bei einem HA-Ausfall ist in diesem Fall schwächer.
 - Ohne `sun.sun` wird sanft geladen (`minpv`), nie `now` deswegen.
 
-Attribute an `evcc_mode_control`: `nachladen_status`, `nachladen_grund`, `nachladen_ab`, `abfahrt_frist`, `frist_quelle`, `sofort_kwh`, `sofort_km`. Das Event-Log hat `evcc_nachladen_status` bei jedem Statuswechsel. Das klassische Panel zeigte das als Statuszeile („Nachladen ab Sonnenuntergang (ca. 18:40)", „Lädt sanft, fertig ca. 03:10" oder „Dringend: Frist 06:30"); die Glow-Karte zeigt es noch nicht (angefragt in [#12](https://github.com/weskona/ev_assistant/issues/12)), der Zustand steht in den Attributen oben.
+Attribute an `evcc_mode_control`: `nachladen_status`, `nachladen_grund`, `nachladen_ab`, `abfahrt_frist`, `frist_quelle`, `sofort_kwh`, `sofort_km`. Das Event-Log hat `evcc_nachladen_status` bei jedem Statuswechsel. Das klassische Panel zeigte das als Statuszeile („Nachladen ab Sonnenuntergang (ca. 18:40)", „Lädt sanft, fertig ca. 03:10" oder „Dringend: Frist 06:30"); die Glow-Karte zeigt es als Zeile im Lademanagement mit Zustand, Grund und den lokalen Zeiten (`nachladen_ab`, `abfahrt_frist`), nur bei aktiver Option.
 
 Ehrliche Grenzen: Sanftes Laden dauert länger (4,8 kWh bei 1,4 kW etwa 3,4 h); die Mindestleistung ist eine Schätzung, die jede Minute neu bewertet wird; vor Sonnenuntergang wird für morgen nichts aus dem Netz geladen, außer die Frist rückt nah.
 

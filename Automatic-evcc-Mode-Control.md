@@ -128,7 +128,7 @@ Since 0.99.53 (option, default on; off = exactly the previous behaviour) a base 
 - **`min_soc` 0 in the softened case:** evcc's own Min-SoC charges at full power immediately, independent of the mode, so exactly then `min_soc = 0` is written. evcc's own safety net for an HA outage is weaker in that case.
 - No `sun.sun` → gentle charging (`minpv`), never `now` because of that.
 
-Attributes on `evcc_mode_control`: `nachladen_status`, `nachladen_grund`, `nachladen_ab`, `abfahrt_frist`, `frist_quelle`, `sofort_kwh`, `sofort_km`. The event log has `evcc_nachladen_status` on every status change. The classic panel showed this as a status line ("Nachladen ab Sonnenuntergang (ca. 18:40)", "Lädt sanft, fertig ca. 03:10" or "Dringend: Frist 06:30"); the Glow card does not show it yet (requested in [#12](https://github.com/weskona/ev_assistant/issues/12)), the state is on the attributes above.
+Attributes on `evcc_mode_control`: `nachladen_status`, `nachladen_grund`, `nachladen_ab`, `abfahrt_frist`, `frist_quelle`, `sofort_kwh`, `sofort_km`. The event log has `evcc_nachladen_status` on every status change. The classic panel showed this as a status line ("Nachladen ab Sonnenuntergang (ca. 18:40)", "Lädt sanft, fertig ca. 03:10" or "Dringend: Frist 06:30"); the Glow card shows it as a line in the charge management with state, reason and the local times (`nachladen_ab`, `abfahrt_frist`), only while the option is on.
 
 Honest limits: gentle charging takes longer (4.8 kWh at 1.4 kW about 3.4 h); the minimum power is an estimate, re-evaluated every minute; before sunset nothing is charged from the grid for tomorrow unless the deadline is close.
 
