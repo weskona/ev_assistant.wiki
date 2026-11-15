@@ -22,12 +22,14 @@ This used to be a three-tier decision with a distinct `minpv` middle tier, gated
 Both are built from the same weekday usage profile (a recency-weighted sliding window over the last 8 observed days per weekday, sourced from the live-SoC discharge tracker — see [Sensors & Entities](Sensors-and-Entities)):
 
 ```
-raw        = rest_heute + profile[tomorrow]
+raw        = rest_heute + profile[tomorrow]   # profile[tomorrow] only in the evening, see below
 min_kwh    = raw + buffer_km * consumption / 100
 target_kwh = raw + buffer_km * consumption / 100   # identical to min_kwh, see above
 ```
 
 (Since 0.99.52 the buffer is a fixed km surcharge, see [Buffer in km](#buffer-in-km); before it was `raw * (1 + buffer_pct / 100)`.)
+
+**Tomorrow's need only counts in the evening (since 0.99.83).** `profile[tomorrow]` is part of the requirement only when the sun is below the horizon **and** it is not before 12:00 (without a known sun state: from 18:00). During the day and after midnight only `rest_heute` plus the buffer counts, so the car no longer charges from the grid right after midnight for the next day (e.g. Sunday 00:43 for Monday). At midnight the requirement stays continuous: the rest of the new day replaces "tomorrow" of the evening before.
 
 `rest_heute` is today's own remaining need — the weekday average, tapered down proportional to how much of today has already elapsed (`remaining_today_kwh()`), minus what's already been used today (the "used today" baselines of the vehicle and the house roll over at 00:00:03 since 0.99.66; before, at 00:05, the need was understated for the first five minutes and then jumped), minus today's forecasted PV surplus (`pv_forecast_today_remaining_entity`, net of the house's own remaining need if `home_consumption_entity` is configured).
 

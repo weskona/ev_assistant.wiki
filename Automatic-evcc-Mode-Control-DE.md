@@ -22,12 +22,14 @@ Das war früher eine dreistufige Entscheidung mit einer eigenen `minpv`-Zwischen
 Beide werden aus demselben Wochentags-Nutzungsprofil gebildet (ein recency-gewichtetes gleitendes Fenster über die letzten 8 beobachteten Tage je Wochentag, aus dem Live-SoC-Ratchet — siehe [Sensoren & Entitäten](Sensors-and-Entities-DE)):
 
 ```
-roh        = rest_heute + profil[morgen]
+roh        = rest_heute + profil[morgen]   # profil[morgen] nur am Abend, siehe unten
 min_kwh    = roh + puffer_km * verbrauch / 100
 target_kwh = roh + puffer_km * verbrauch / 100   # identisch zu min_kwh, siehe oben
 ```
 
 (Seit 0.99.52 ist der Puffer ein fester km-Zuschlag, siehe [Puffer in km](#puffer-in-km); vorher `roh * (1 + puffer_pct / 100)`.)
+
+**Der Bedarf von morgen zählt erst am Abend (seit 0.99.83).** `profil[morgen]` gehört nur dann zum Soll, wenn die Sonne unter dem Horizont steht **und** es nicht vor 12:00 Uhr ist (ohne bekannten Sonnenstand: ab 18:00 Uhr). Tagsüber und nach Mitternacht zählt nur `rest_heute` plus Puffer, das Auto lädt also nicht mehr gleich nach Mitternacht aus dem Netz für den nächsten Tag (z. B. Sonntag 00:43 für Montag). Um Mitternacht bleibt das Soll stetig: Der Rest des neuen Tages ersetzt das „morgen“ vom Vorabend.
 
 `rest_heute` ist der heutige Rest-Eigenbedarf — der Wochentags-Schnitt, proportional zum bereits vergangenen Tagesanteil heruntergerechnet (`remaining_today_kwh()`), minus dem heute schon Verbrauchten (die „heute verbraucht“-Basis von Fahrzeug und Haus wird seit 0.99.66 um 00:00:03 zurückgesetzt; vorher um 00:05, bis dahin war der Bedarf fünf Minuten zu niedrig und sprang dann), minus dem heute noch prognostizierten PV-Überschuss (`pv_forecast_today_remaining_entity`, netto nach dem Rest-Eigenbedarf des Hauses, falls `home_consumption_entity` konfiguriert ist).
 
