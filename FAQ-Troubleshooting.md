@@ -26,6 +26,10 @@ logger:
 
 **One trip is split into several short trips with absurd average speeds (cloud odometer).** If the odometer sensor only reports in bursts (e.g. Tronity, updates every 8 to 13 minutes), a trip is ended between two bursts because the "standstill-to-trip-end timeout" (`trip_idle_timeout_s`) is shorter than the update interval. The trip then breaks into partial trips, and since the duration is derived from the update times, their average speeds look absurd. Remedy: set the standstill-to-trip-end timeout clearly above the update interval (e.g. 900 to 1200 s; the end of a trip is then recognized later), and/or enter a motor/driving entity (`motor_entity`) as movement signal, e.g. a derived movement sensor that only goes to "off" after 10 to 15 minutes without a change (see [Configuration](Configuration), step 7). Example from issue #101.
 
+**A day was applied as vacation retroactively by mistake.** Call `urlaub_rueckgaengig` (Developer tools → Actions, choose the vehicle). It puts back what the last backdated application (`urlaub_seit` or setting calendar days in the past) removed or marked. Only the last application can be taken back (since 0.99.87).
+
+**Is my vacation calendar being read?** Look in the event log for `urlaub_kalender_aktualisiert` (it shows the number of time windows). The exact times are in the answer of `ev_assistant/urlaub` (`kalender_termine`, see [Services](Services#websocket-commands)). Since 0.99.88.
+
 ## Automatic evcc mode control behavior
 
 ### "Why is my car charging right now?"

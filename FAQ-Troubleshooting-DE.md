@@ -26,6 +26,10 @@ logger:
 
 **Eine Fahrt zerfällt in mehrere kurze Fahrten mit absurden Durchschnittsgeschwindigkeiten (Cloud-Odometer).** Meldet der Kilometerstand-Sensor nur in Schüben (z. B. Tronity, Updates alle 8 bis 13 Minuten), wird eine Fahrt zwischen zwei Schüben beendet, weil die „Standzeit bis Fahrtende“ (`trip_idle_timeout_s`) kürzer ist als das Update-Intervall. Die Fahrt zerfällt dann in Teilfahrten, und da die Dauer aus den Update-Zeiten abgeleitet wird, wirken deren Durchschnittsgeschwindigkeiten absurd. Abhilfe: „Standzeit bis Fahrtende“ deutlich über das Update-Intervall setzen (z. B. 900 bis 1200 s; dafür wird das Fahrtende später erkannt), und/oder eine Motor-/Fahr-Entität (`motor_entity`) als Bewegungssignal eintragen, z. B. einen abgeleiteten Bewegungssensor, der erst nach 10 bis 15 Minuten ohne Änderung auf „aus“ geht (siehe [Konfiguration](Configuration-DE), Schritt 7). Beispiel aus Issue #101.
 
+**Ein Tag wurde versehentlich als Urlaub rückwirkend angewendet.** `urlaub_rueckgaengig` aufrufen (Entwicklerwerkzeuge → Aktionen, Fahrzeug wählen). Der Dienst stellt wieder her, was die letzte rückwirkende Anwendung (`urlaub_seit` oder Setzen von Kalendertagen in der Vergangenheit) entfernt oder markiert hat. Nur die letzte Anwendung lässt sich zurücknehmen (seit 0.99.87).
+
+**Wird mein Urlaubs-Kalender gelesen?** Im Ereignisprotokoll nach `urlaub_kalender_aktualisiert` suchen (zeigt die Zahl der Zeitfenster). Die genauen Zeiten stehen in der Antwort von `ev_assistant/urlaub` (`kalender_termine`, siehe [Dienste](Services-DE#websocket-befehle)). Seit 0.99.88.
+
 ## Verhalten der automatischen evcc-Modus-Steuerung
 
 ### „Warum lädt mein Auto gerade?"
