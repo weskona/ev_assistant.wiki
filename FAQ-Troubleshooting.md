@@ -24,6 +24,8 @@ logger:
 
 **Home-charging kWh/consumption (kWh/100km) suddenly looks absurdly high, or an `evcc_vehicle_match_fallback` repair issue appears.** The automatic matching between your configured make/model and evcc's own vehicle title failed (differently-formatted names, e.g. "ID.3" vs "iD3" — this specific case is fixed as of 0.99.5, but any other mismatch has the same effect), so home kWh silently fell back to evcc's site-wide lifetime charging statistic instead of this vehicle's own session history. Fix: set "evcc Fahrzeugname" in the options to the exact title evcc shows for this vehicle, then use `reset_lifetime_kpis` (see [Services](Services)) to re-baseline the now-corrected figure.
 
+**One trip is split into several short trips with absurd average speeds (cloud odometer).** If the odometer sensor only reports in bursts (e.g. Tronity, updates every 8 to 13 minutes), a trip is ended between two bursts because the "standstill-to-trip-end timeout" (`trip_idle_timeout_s`) is shorter than the update interval. The trip then breaks into partial trips, and since the duration is derived from the update times, their average speeds look absurd. Remedy: set the standstill-to-trip-end timeout clearly above the update interval (e.g. 900 to 1200 s; the end of a trip is then recognized later), and/or enter a motor/driving entity (`motor_entity`) as movement signal, e.g. a derived movement sensor that only goes to "off" after 10 to 15 minutes without a change (see [Configuration](Configuration), step 7). Example from issue #101.
+
 ## Automatic evcc mode control behavior
 
 ### "Why is my car charging right now?"
