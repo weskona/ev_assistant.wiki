@@ -25,7 +25,23 @@ The card has four pages, switched in the bar at the top:
 - **Charging**: the live session — kWh so far, power, current per phase, duration, solar share (ring), PV/grid split, costs and price. A menu button next to it opens the charge-mode menu.
 - **History**: bars of the charged energy per day/hour (6 h, 24 h, 3 d, 7 d, 30 d) split into PV/battery and grid, with the state-of-charge curve over it.
 - **Charge management** (needs evcc, see [Automatic evcc Mode / SoC Control](Automatic-evcc-Mode-Control)): the mode — *Automatic* (EV Assistant steers evcc from your usage profile), *Manual* (Smart · off / once / always, or Fast), *Full charge* (the weekly balancing charge) — plus the **charge limit**, the **minimum solar share** of the economic cap, the **buffer** (in km when the consumption is known, see [Buffer in km](Automatic-evcc-Mode-Control#buffer-in-km)) and the **charge plan**: a target (in % or km) and a time, set and cleared right in the card. While the consumption is known, the card shows the target with "≈ km" and below it minimum / target / rest of today / PV for the car (without a known consumption it stays at % or kWh); with the gentle top-up active it also shows its state with reason and times.
-- **Trip log**: the latest trips; the arrow opens the full list with editing, deleting and logging a trip by hand.
+- **Trip log**: the latest trips; the arrow opens the full list with editing, deleting and logging a trip by hand. Since 0.99.84 (card v4.0.8) the edit dialog has a **"Sonderfahrt"** (special trip) switch; special trips carry a golden "Sonderfahrt" badge in the list (see `sonderfahrt` on [Services](Services)). The switch only appears if ev_assistant offers the `sonderfahrt` service. On save the card calls `edit_trip` and then `sonderfahrt`, but only if the switch was changed.
+
+  Schematic sketch (not a screenshot):
+
+  ```
+  Edit trip
+  ┌──────────────────────────────────────┐
+  │ Start place [ Home               ]   │
+  │ End place   [ Work               ]   │
+  │ km          [ 43                 ]   │
+  │ …                                    │
+  │ Special trip                 ( ●  )  │  ← new (only if the service exists)
+  │                                      │
+  │        [ Cancel ]  [ Save ]          │
+  └──────────────────────────────────────┘
+  Trip log list:  Tue 17.11.  Home → Work  43 km  [Special trip]
+  ```
 - **Leasing / Usage** tile: with a leasing contract, the mileage budget (kilometers still allowed, remaining daily budget, a marker where the linear plan says you should be today); otherwise the usage figures. Without a contract the leasing part stays hidden (see `leasing_km_vor_ruecklauf` on [Sensors & Entities](Sensors-and-Entities)).
 
 **Open charges and trips.** When a charge or trip is waiting for confirmation, the card says so and a dialog lets you confirm it (with the real kWh/price from the receipt, charging card and provider) or discard it. "All charges" lists every charge; they can be edited or deleted there later.
@@ -62,6 +78,27 @@ The card has four pages, switched in the bar at the top:
 - **Maintenance**: recurring items (HU/TÜV, inspection, tires, or freely named) with a status (OK / due soon / overdue), the earliest-due criterion, the last service and optional costs; mark done, edit, delete. See the `wartung_faellig` sensor and the `*_maintenance` services on [Services](Services).
 - **Charging cards**: subscription cards of external-charging providers with a monthly fee, start and optional end date, fee tiers (e.g. when a reduced introductory price ends) and the accrued cost. A card is *what you paid with*; the **provider** field of a charge is *where you charged*, and a charge can have either, both or neither (see `anbieter` on `charging_location_breakdown`).
 - **Vacation**: starts a vacation (also retroactively) so the days do not count into the usage profile and the evcc control pauses (`urlaub_entity`, see [Configuration](Configuration)).
+
+  **Vacation calendar** (since 0.99.85, card v4.0.8): a tile below the vacation card, shown only if ev_assistant offers `set_urlaub_zeitraum`. Month view, week starts on Monday, you can page into the past and future; set vacation days are marked, today is outlined. Tap the start day first, then the end day; the same day twice sets a single day. Whether days are set or removed depends on the start day (if it already lies in a vacation range, days are removed). Removing days up to and including today asks first and warns that consumption values already removed do not come back. Below, a list of the current and upcoming ranges with a remove button each. If the vacation switch is on, a note says so.
+
+  Schematic sketch (not a screenshot):
+
+  ```
+  Settings › Vacation
+  ┌──────────────────────────────────────┐
+  │  ‹   December 2026   ›               │
+  │  Mo  Tu  We  Th  Fr  Sa  Su          │
+  │  .   1   2   3   4   5   6           │
+  │  7   8   9  10  11  12  13           │
+  │ 14  15  16  17  18  19  20           │
+  │ 21  22  23 [24][25][26][27]          │  ← set vacation days
+  │[28][29][30][31]  .   .   .           │
+  │                                      │
+  │  Ranges                              │
+  │  24.12.2026 – 31.12.2026   [Remove]  │
+  └──────────────────────────────────────┘
+  Tap: start day, then end day. Same day twice = a single day.
+  ```
 - **Vehicle image**: upload an optional picture (JPEG/PNG/WebP, up to 10 MB); metadata such as GPS is removed. The image goes through Home Assistant's standard upload and the `set_vehicle_image` / `clear_vehicle_image` services (see [Services](Services); the contract for external cards is on [Sensors and Entities](Sensors-and-Entities#vehicle-image-for-external-cards)).
 - **Data**: *Backup* downloads the complete persistent data (trip log, charge history, charging cards, maintenance plan, all "since setup" anchors, event log — never the configuration) as a JSON file; *Restore* reads such a file back and replaces everything (a safety backup is taken first and the integration reloads, see `export_backup` / `restore_backup` on [Services](Services)). The **trip log** can be exported and imported as CSV/JSON. **Key figures since setup** can be reset or corrected by hand if bad sensor data skewed them (not reversible, see `reset_lifetime_kpis`).
 - **Event log**: the last ~14 days of the persistent event log (mode changes, detected/confirmed/discarded charges and trips, repair-issue transitions) as a live view and as a download for bug reports (see `export_event_log` on [Services](Services)).

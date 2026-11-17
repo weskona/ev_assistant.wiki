@@ -25,7 +25,23 @@ Die Karte hat vier Seiten, umgeschaltet in der Leiste oben:
 - **Laden**: die laufende Ladung — bisher geladene kWh, Leistung, Strom je Phase, Dauer, Solaranteil (Ring), Aufteilung PV/Netz, Kosten und Preis. Ein Menü-Knopf daneben öffnet das Lademodus-Menü.
 - **Verlauf**: Balken der geladenen Energie je Tag/Stunde (6 h, 24 h, 3 d, 7 d, 30 d), aufgeteilt in PV/Akku und Netz, mit der Ladestandskurve darüber.
 - **Lademanagement** (braucht evcc, siehe [Automatische evcc-Modus-/SoC-Steuerung](Automatic-evcc-Mode-Control-DE)): der Modus — *Automatisch* (EV Assistant steuert evcc aus deinem Nutzungsprofil), *Manuell* (Smart · aus / 1x / immer oder Schnell), *Vollladen* (die wöchentliche Balancing-Ladung) — dazu das **Ladelimit**, der **Mindest-Solaranteil** der wirtschaftlichen Kappung, der **Puffer** (in km, wenn der Verbrauch bekannt ist, siehe [Puffer in km](Automatic-evcc-Mode-Control-DE#puffer-in-km)) und der **Ladeplan**: ein Ziel (in % oder km) und eine Zeit, direkt in der Karte gesetzt und gelöscht. Solange der Verbrauch bekannt ist, zeigt die Karte das Ladeziel mit „≈ km“ und darunter Mindestens / Ziel / Rest heute / PV fürs Auto (ohne bekannten Verbrauch bleibt es bei % bzw. kWh); bei aktivem sanften Nachladen zeigt sie zusätzlich dessen Zustand mit Grund und Zeiten.
-- **Fahrtenbuch**: die letzten Fahrten; der Pfeil öffnet die vollständige Liste mit Bearbeiten, Löschen und manuellem Eintragen einer Fahrt.
+- **Fahrtenbuch**: die letzten Fahrten; der Pfeil öffnet die vollständige Liste mit Bearbeiten, Löschen und manuellem Eintragen einer Fahrt. Seit 0.99.84 (Karte v4.0.8) hat der Bearbeiten-Dialog einen Schalter **„Sonderfahrt“**; Sonderfahrten tragen in der Liste ein goldenes Kennzeichen „Sonderfahrt“ (siehe `sonderfahrt` auf [Dienste](Services-DE)). Der Schalter erscheint nur, wenn ev_assistant den Dienst `sonderfahrt` anbietet. Beim Speichern ruft die Karte `edit_trip` und danach `sonderfahrt`, aber nur, wenn der Schalter geändert wurde.
+
+  Schematische Skizze (kein Screenshot):
+
+  ```
+  Fahrt bearbeiten
+  ┌──────────────────────────────────────┐
+  │ Start-Ort   [ Zuhause            ]   │
+  │ End-Ort     [ Arbeit             ]   │
+  │ km          [ 43                 ]   │
+  │ …                                    │
+  │ Sonderfahrt                  ( ●  )  │  ← neu (nur wenn Dienst vorhanden)
+  │                                      │
+  │        [ Abbrechen ]  [ Speichern ]  │
+  └──────────────────────────────────────┘
+  Fahrtenbuch-Liste:  Di 17.11.  Zuhause → Arbeit  43 km  [Sonderfahrt]
+  ```
 - **Leasing / Nutzung**: mit Leasing-Vertrag das Kilometerbudget (noch erlaubte Kilometer, verbleibendes Tagesbudget, eine Markierung, wo laut linearem Plan heute der Stand sein sollte); sonst die Nutzungswerte. Ohne Vertrag bleibt der Leasing-Teil ausgeblendet (siehe `leasing_km_vor_ruecklauf` auf [Sensoren & Entitäten](Sensors-and-Entities-DE)).
 
 **Offene Ladungen und Fahrten.** Wartet eine Ladung oder Fahrt auf Bestätigung, weist die Karte darauf hin, und ein Dialog lässt dich sie bestätigen (mit den echten kWh/dem echten Preis vom Beleg, Ladekarte und Anbieter) oder verwerfen. „Alle Ladungen" listet jede Ladung; dort lassen sie sich später bearbeiten oder löschen.
@@ -62,6 +78,27 @@ Die Karte hat vier Seiten, umgeschaltet in der Leiste oben:
 - **Wartung**: wiederkehrende Punkte (HU/TÜV, Inspektion, Reifenwechsel oder frei benannt) mit Status (OK / bald fällig / überfällig), dem zuerst fälligen Kriterium, dem letzten Service und optionalen Kosten; als erledigt markieren, bearbeiten, löschen. Siehe den Sensor `wartung_faellig` und die `*_maintenance`-Dienste auf [Dienste](Services-DE).
 - **Ladekarten**: Abo-Karten von Fremdlade-Anbietern mit monatlicher Gebühr, Startdatum und optionalem Enddatum, Preisstufen (z. B. wenn ein reduzierter Einführungspreis endet) und den aufgelaufenen Kosten. Eine Karte ist *womit du bezahlt hast*; das Feld **Anbieter** einer Ladung ist *wo du geladen hast*, und eine Ladung kann eines, beides oder keines haben (siehe `anbieter` bei `charging_location_breakdown`).
 - **Urlaub**: startet einen Urlaub (auch rückwirkend), damit die Tage nicht ins Nutzungsprofil zählen und die evcc-Steuerung pausiert (`urlaub_entity`, siehe [Konfiguration](Configuration-DE)).
+
+  **Urlaubskalender** (seit 0.99.85, Karte v4.0.8): eine Kachel unter der Urlaubskarte, nur sichtbar, wenn ev_assistant `set_urlaub_zeitraum` anbietet. Monatsansicht, Wochenstart Montag, Blättern in Vergangenheit und Zukunft; gesetzte Urlaubstage sind markiert, heute ist umrandet. Erst den Starttag antippen, dann den Endtag; zweimal derselbe Tag setzt einen einzelnen Tag. Ob Tage gesetzt oder entfernt werden, hängt vom Starttag ab (liegt er schon in einem Urlaubszeitraum, wird entfernt). Beim Entfernen von Tagen bis einschließlich heute fragt die Karte nach und warnt, dass bereits entfernte Verbrauchswerte nicht zurückkommen. Darunter eine Liste der aktuellen und kommenden Zeiträume mit je einem Entfernen-Knopf. Ist der Urlaubsschalter an, erscheint ein Hinweis.
+
+  Schematische Skizze (kein Screenshot):
+
+  ```
+  Einstellungen › Urlaub
+  ┌──────────────────────────────────────┐
+  │  ‹   Dezember 2026   ›               │
+  │  Mo  Di  Mi  Do  Fr  Sa  So          │
+  │  .   1   2   3   4   5   6           │
+  │  7   8   9  10  11  12  13           │
+  │ 14  15  16  17  18  19  20           │
+  │ 21  22  23 [24][25][26][27]          │  ← gesetzte Urlaubstage
+  │[28][29][30][31]  .   .   .           │
+  │                                      │
+  │  Zeiträume                           │
+  │  24.12.2026 – 31.12.2026 [Entfernen] │
+  └──────────────────────────────────────┘
+  Tippen: Starttag, dann Endtag. Derselbe Tag zweimal = ein einzelner Tag.
+  ```
 - **Fahrzeugbild**: ein optionales Bild hochladen (JPEG/PNG/WebP, bis 10 MB); Metadaten wie GPS werden entfernt. Das Bild läuft über den Standard-Upload von Home Assistant und die Dienste `set_vehicle_image` / `clear_vehicle_image` (siehe [Dienste](Services-DE); der Vertrag für externe Karten steht auf [Sensoren und Entitäten](Sensors-and-Entities-DE#fahrzeugbild-für-externe-karten)).
 - **Daten**: *Backup* lädt den kompletten persistenten Datenstand (Fahrtenbuch, Ladehistorie, Ladekarten, Wartungsplan, alle „seit Einrichtung"-Anker, Ereignisprotokoll — nie die Konfiguration) als JSON-Datei; *Wiederherstellen* liest eine solche Datei zurück und ersetzt alles (vorher wird automatisch ein Sicherheits-Backup erstellt, danach lädt die Integration neu, siehe `export_backup` / `restore_backup` auf [Dienste](Services-DE)). Das **Fahrtenbuch** lässt sich als CSV/JSON exportieren und importieren. Die **Kennzahlen seit Einrichtung** lassen sich zurücksetzen oder von Hand korrigieren, falls schlechte Sensordaten sie verfälscht haben (nicht umkehrbar, siehe `reset_lifetime_kpis`).
 - **Ereignisprotokoll**: die letzten ca. 14 Tage des persistenten Ereignisprotokolls (Moduswechsel, erkannte/bestätigte/verworfene Ladungen und Fahrten, Repair-Issue-Übergänge) als Live-Ansicht und als Download für Fehlerberichte (siehe `export_event_log` auf [Dienste](Services-DE)).
