@@ -136,6 +136,7 @@ The optional setting **"Vacation calendar"** (`urlaub_kalender_entity`, a `calen
   - The plug profile (morning departure) marks a day as vacation entirely as soon as it lies in a vacation at any time, as with the switch.
   - All events of the calendar count, there is no filter by title. Best use a calendar of its own for vacation.
 - **`urlaub_aktiv`:** the attribute of the `evcc_mode_control` sensor is true if the switch is on, today lies in a range set by hand, or a calendar event is running right now.
+- **`urlaub_kalender_termine` (since 0.99.89):** the same sensor lists the events read from the vacation calendar with `start`, `ende`, `von`, `bis`, next to `urlaub_zeitraeume` (the days set by hand). Only today's and future events (back to yesterday), at most 10. Visible under Developer tools → States, for example to check that the calendar is read and when an event starts.
 
 ## Buffer in km
 

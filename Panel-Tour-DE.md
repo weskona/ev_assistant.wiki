@@ -79,7 +79,7 @@ Die Karte hat vier Seiten, umgeschaltet in der Leiste oben:
 - **Ladekarten**: Abo-Karten von Fremdlade-Anbietern mit monatlicher Gebühr, Startdatum und optionalem Enddatum, Preisstufen (z. B. wenn ein reduzierter Einführungspreis endet) und den aufgelaufenen Kosten. Eine Karte ist *womit du bezahlt hast*; das Feld **Anbieter** einer Ladung ist *wo du geladen hast*, und eine Ladung kann eines, beides oder keines haben (siehe `anbieter` bei `charging_location_breakdown`).
 - **Urlaub**: startet einen Urlaub (auch rückwirkend), damit die Tage nicht ins Nutzungsprofil zählen und die evcc-Steuerung pausiert (`urlaub_entity`, siehe [Konfiguration](Configuration-DE)).
 
-  **Urlaubskalender** (seit 0.99.85, Karte v4.0.8): eine Kachel unter der Urlaubskarte, nur sichtbar, wenn ev_assistant `set_urlaub_zeitraum` anbietet. Monatsansicht, Wochenstart Montag, Blättern in Vergangenheit und Zukunft; gesetzte Urlaubstage sind markiert, heute ist umrandet. Erst den Starttag antippen, dann den Endtag; zweimal derselbe Tag setzt einen einzelnen Tag. Ob Tage gesetzt oder entfernt werden, hängt vom Starttag ab (liegt er schon in einem Urlaubszeitraum, wird entfernt). Beim Entfernen von Tagen bis einschließlich heute fragt die Karte nach und warnt, dass bereits entfernte Verbrauchswerte nicht zurückkommen. Darunter eine Liste der aktuellen und kommenden Zeiträume mit je einem Entfernen-Knopf. Ist der Urlaubsschalter an, erscheint ein Hinweis. Die Termine eines Urlaubs-Kalenders (seit 0.99.88, `urlaub_kalender_entity`) wirken im Backend, die Karte zeigt sie aber noch nicht im Kalender an (Wunsch an das glow-dashboard, Issue #64). Nach `urlaub_seit` meldet die Karte weiterhin nur „Urlaub rückwirkend angewendet“; neu ist die Benachrichtigung in Home Assistant mit den Tagen (0.99.87, siehe `urlaub_rueckgaengig` auf [Dienste](Services-DE)).
+  **Urlaubskalender** (seit 0.99.85, Karte v4.0.8): eine Kachel unter der Urlaubskarte, nur sichtbar, wenn ev_assistant `set_urlaub_zeitraum` anbietet. Monatsansicht, Wochenstart Montag, Blättern in Vergangenheit und Zukunft; gesetzte Urlaubstage sind markiert, heute ist umrandet. Erst den Starttag antippen, dann den Endtag; zweimal derselbe Tag setzt einen einzelnen Tag. Ob Tage gesetzt oder entfernt werden, hängt vom Starttag ab (liegt er schon in einem Urlaubszeitraum, wird entfernt). Beim Entfernen von Tagen bis einschließlich heute fragt die Karte nach und warnt, dass bereits entfernte Verbrauchswerte nicht zurückkommen. Darunter eine Liste der aktuellen und kommenden Zeiträume mit je einem Entfernen-Knopf. Ist der Urlaubsschalter an, erscheint ein Hinweis. Seit 0.99.90 (Karte v4.0.9) zeigt der Kalender zusätzlich die Termine des Urlaubs-Kalenders (`urlaub_kalender_entity`, seit 0.99.88): **nur lesbar**, gestreift, mit der Uhrzeit bei Teiltagen; in der Liste haben sie keinen Entfernen-Knopf, und die Legende unterscheidet „von Hand“ und „aus Kalender (nur Anzeige)“. Die Karte fragt beim Öffnen der Einstellungen neu ab. Seit 0.99.92 ist die Karte v4.0.11 (nur Sync). Nach `urlaub_seit` meldet die Karte weiterhin nur „Urlaub rückwirkend angewendet“; neu ist die Benachrichtigung in Home Assistant mit den Tagen (0.99.87, siehe `urlaub_rueckgaengig` auf [Dienste](Services-DE)).
 
   Schematische Skizze (kein Screenshot):
 
@@ -98,6 +98,20 @@ Die Karte hat vier Seiten, umgeschaltet in der Leiste oben:
   │  24.12.2026 – 31.12.2026 [Entfernen] │
   └──────────────────────────────────────┘
   Tippen: Starttag, dann Endtag. Derselbe Tag zweimal = ein einzelner Tag.
+  ```
+
+  Schematische Skizze (kein Screenshot), von Hand gesetzte Urlaubstage und Termine aus dem Urlaubs-Kalender:
+
+  ```
+  Einstellungen › Urlaub                 ‹  Dezember 2026  ›
+   Mo  Di  Mi  Do  Fr  Sa  So
+   …  22  23 [24][25][26][27]      [..] = von Hand gesetzt (voll)
+  [28]{29}{30}{31}  .   .   .       {..} = aus Kalender (gestreift)
+        ab 14:00                     „ab 14:00“ = Teiltag, nur Zeit ab Startzeit zählt
+   ■ von Hand   ▨ aus Kalender (nur Anzeige)
+   Aktuelle und kommende Zeiträume
+    24.12.2026 – 28.12.2026            [Entfernen]
+    29.12.2026 14:00 – 31.12.2026   ▨ aus Kalender
   ```
 - **Fahrzeugbild**: ein optionales Bild hochladen (JPEG/PNG/WebP, bis 10 MB); Metadaten wie GPS werden entfernt. Das Bild läuft über den Standard-Upload von Home Assistant und die Dienste `set_vehicle_image` / `clear_vehicle_image` (siehe [Dienste](Services-DE); der Vertrag für externe Karten steht auf [Sensoren und Entitäten](Sensors-and-Entities-DE#fahrzeugbild-für-externe-karten)).
 - **Daten**: *Backup* lädt den kompletten persistenten Datenstand (Fahrtenbuch, Ladehistorie, Ladekarten, Wartungsplan, alle „seit Einrichtung"-Anker, Ereignisprotokoll — nie die Konfiguration) als JSON-Datei; *Wiederherstellen* liest eine solche Datei zurück und ersetzt alles (vorher wird automatisch ein Sicherheits-Backup erstellt, danach lädt die Integration neu, siehe `export_backup` / `restore_backup` auf [Dienste](Services-DE)). Das **Fahrtenbuch** lässt sich als CSV/JSON exportieren und importieren. Die **Kennzahlen seit Einrichtung** lassen sich zurücksetzen oder von Hand korrigieren, falls schlechte Sensordaten sie verfälscht haben (nicht umkehrbar, siehe `reset_lifetime_kpis`).

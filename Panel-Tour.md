@@ -79,7 +79,7 @@ The card has four pages, switched in the bar at the top:
 - **Charging cards**: subscription cards of external-charging providers with a monthly fee, start and optional end date, fee tiers (e.g. when a reduced introductory price ends) and the accrued cost. A card is *what you paid with*; the **provider** field of a charge is *where you charged*, and a charge can have either, both or neither (see `anbieter` on `charging_location_breakdown`).
 - **Vacation**: starts a vacation (also retroactively) so the days do not count into the usage profile and the evcc control pauses (`urlaub_entity`, see [Configuration](Configuration)).
 
-  **Vacation calendar** (since 0.99.85, card v4.0.8): a tile below the vacation card, shown only if ev_assistant offers `set_urlaub_zeitraum`. Month view, week starts on Monday, you can page into the past and future; set vacation days are marked, today is outlined. Tap the start day first, then the end day; the same day twice sets a single day. Whether days are set or removed depends on the start day (if it already lies in a vacation range, days are removed). Removing days up to and including today asks first and warns that consumption values already removed do not come back. Below, a list of the current and upcoming ranges with a remove button each. If the vacation switch is on, a note says so. Events of a vacation calendar (since 0.99.88, `urlaub_kalender_entity`) take effect in the backend, but the card does not show them in the calendar yet (a request to glow-dashboard, issue #64). The card still only says "Vacation backdated" after `urlaub_seit`; the notification in Home Assistant that lists the days is new (0.99.87, see `urlaub_rueckgaengig` on [Services](Services)).
+  **Vacation calendar** (since 0.99.85, card v4.0.8): a tile below the vacation card, shown only if ev_assistant offers `set_urlaub_zeitraum`. Month view, week starts on Monday, you can page into the past and future; set vacation days are marked, today is outlined. Tap the start day first, then the end day; the same day twice sets a single day. Whether days are set or removed depends on the start day (if it already lies in a vacation range, days are removed). Removing days up to and including today asks first and warns that consumption values already removed do not come back. Below, a list of the current and upcoming ranges with a remove button each. If the vacation switch is on, a note says so. Since 0.99.90 (card v4.0.9) the calendar also shows the events of the vacation calendar (`urlaub_kalender_entity`, since 0.99.88): **read-only**, hatched, with the time on partial days; in the list they have no remove button, and the legend tells "by hand" from "from calendar (display only)". The card asks again each time the settings are opened. Since 0.99.92 the card is v4.0.11 (sync only). The card still only says "Vacation backdated" after `urlaub_seit`; the notification in Home Assistant that lists the days is new (0.99.87, see `urlaub_rueckgaengig` on [Services](Services)).
 
   Schematic sketch (not a screenshot):
 
@@ -98,6 +98,20 @@ The card has four pages, switched in the bar at the top:
   │  24.12.2026 – 31.12.2026   [Remove]  │
   └──────────────────────────────────────┘
   Tap: start day, then end day. Same day twice = a single day.
+  ```
+
+  Schematic sketch (not a screenshot), vacation days set by hand and events from the vacation calendar:
+
+  ```
+  Settings › Vacation                    ‹  December 2026  ›
+   Mo  Tu  We  Th  Fr  Sa  Su
+   …  22  23 [24][25][26][27]      [..] = set by hand (solid)
+  [28]{29}{30}{31}  .   .   .       {..} = from calendar (hatched)
+        from 14:00                   "from 14:00" = partial day, only the time from the start counts
+   ■ by hand   ▨ from calendar (display only)
+   Current and upcoming ranges
+    24.12.2026 – 28.12.2026            [Remove]
+    29.12.2026 14:00 – 31.12.2026   ▨ from calendar
   ```
 - **Vehicle image**: upload an optional picture (JPEG/PNG/WebP, up to 10 MB); metadata such as GPS is removed. The image goes through Home Assistant's standard upload and the `set_vehicle_image` / `clear_vehicle_image` services (see [Services](Services); the contract for external cards is on [Sensors and Entities](Sensors-and-Entities#vehicle-image-for-external-cards)).
 - **Data**: *Backup* downloads the complete persistent data (trip log, charge history, charging cards, maintenance plan, all "since setup" anchors, event log — never the configuration) as a JSON file; *Restore* reads such a file back and replaces everything (a safety backup is taken first and the integration reloads, see `export_backup` / `restore_backup` on [Services](Services)). The **trip log** can be exported and imported as CSV/JSON. **Key figures since setup** can be reset or corrected by hand if bad sensor data skewed them (not reversible, see `reset_lifetime_kpis`).

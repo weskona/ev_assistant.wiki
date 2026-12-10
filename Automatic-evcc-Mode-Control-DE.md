@@ -136,6 +136,7 @@ Die optionale Einstellung **„Urlaubs-Kalender“** (`urlaub_kalender_entity`, 
   - Das Steckerprofil (Morgen-Abfahrt) markiert einen Tag ganz als Urlaub, sobald er irgendwann im Urlaub liegt, wie beim Schalter.
   - Alle Termine des Kalenders zählen, es gibt keinen Filter nach Titel. Am besten ein eigener Urlaubskalender.
 - **`urlaub_aktiv`:** Das Attribut des Sensors `evcc_mode_control` ist wahr, wenn der Schalter an ist, heute in einem von Hand gesetzten Zeitraum liegt oder gerade ein Kalendertermin läuft.
+- **`urlaub_kalender_termine` (seit 0.99.89):** Derselbe Sensor listet die gelesenen Termine des Urlaubs-Kalenders mit `start`, `ende`, `von`, `bis`, neben `urlaub_zeitraeume` (die von Hand gesetzten Tage). Nur heutige und künftige Termine (zurück bis gestern), höchstens 10. Sichtbar unter Entwicklerwerkzeuge → Zustände, z. B. um zu prüfen, dass der Kalender gelesen wird und wann ein Termin beginnt.
 
 ## Puffer in km
 
