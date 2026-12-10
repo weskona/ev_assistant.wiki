@@ -12,6 +12,17 @@ logger:
     custom_components.ev_assistant: debug
 ```
 
+## Stabilitätszusage (seit 1.0.0)
+
+Version 1.0.0 ist die erste stabile Version (funktional gleich 0.99.94). Innerhalb von 1.x ändern sich nur mit der nächsten Hauptversion inkompatibel, und jede solche Änderung wird im [CHANGELOG](https://github.com/weskona/ev_assistant/blob/main/custom_components/ev_assistant/CHANGELOG.md) angekündigt:
+
+- die **Dienste** und ihre Parameter (außer den Testwerkzeugen `simulate_event` und `simulate_trip`),
+- die **Unique-IDs und dokumentierten Attribute** der Sensoren und Binärsensoren,
+- die **Config-Flow- und Optionsschlüssel**,
+- die **WebSocket-Befehle** `ev_assistant/*` und die `api_version` der Panel-Konfiguration.
+
+Veränderlich bleiben die Zahlen hinter der automatischen Steuerung (Schwellen, Schätzungen, Empfehlungen), neue Sensoren, Attribute und Dienste (additiv) und das Panel (die Karte aus glow-dashboard). Die vollständige Liste wird aus dem Code erzeugt: [docs/stable-interfaces.de.md](https://github.com/weskona/ev_assistant/blob/main/docs/stable-interfaces.de.md); der README-Abschnitt heißt „Status & Known Limitations“.
+
 ## Einrichtung & Allgemeines
 
 **Jeder SoC-Anstieg wird als Fremdladung erkannt, sogar beim Laden zuhause.** Die Wallbox-Ladeleistungs-Entität (siehe [Konfiguration](Configuration-DE), Schritt 3) fehlt oder meldet nicht korrekt — ohne sie kann EV Assistant Heimladen nicht von Fremdladung unterscheiden.
@@ -25,6 +36,8 @@ logger:
 **Heimladen-kWh/Verbrauch (kWh/100km) wirkt plötzlich absurd hoch, oder ein Repair-Issue `evcc_vehicle_match_fallback` erscheint.** Die automatische Zuordnung zwischen konfiguriertem Hersteller/Modell und evccs eigenem Fahrzeug-Titel ist fehlgeschlagen (unterschiedlich formatierte Namen, z.B. "ID.3" vs. "iD3" — dieser konkrete Fall ist seit 0.99.5 behoben, jeder andere Formatierungs-Unterschied hat aber denselben Effekt), wodurch Heimladen-kWh stillschweigend auf evccs standortweite Lifetime-Ladestatistik zurückgefallen ist statt die Session-Historie dieses Fahrzeugs zu nutzen. Fix: "evcc Fahrzeugname" in den Optionen exakt auf den evcc-Anzeigetitel dieses Fahrzeugs setzen, danach `reset_lifetime_kpis` (siehe [Services](Services-DE)) nutzen, um den jetzt korrigierten Wert neu zu baselinen.
 
 **Eine Fahrt zerfällt in mehrere kurze Fahrten mit absurden Durchschnittsgeschwindigkeiten (Cloud-Odometer).** Meldet der Kilometerstand-Sensor nur in Schüben (z. B. Tronity, Updates alle 8 bis 13 Minuten), wird eine Fahrt zwischen zwei Schüben beendet, weil die „Standzeit bis Fahrtende“ (`trip_idle_timeout_s`) kürzer ist als das Update-Intervall. Die Fahrt zerfällt dann in Teilfahrten, und da die Dauer aus den Update-Zeiten abgeleitet wird, wirken deren Durchschnittsgeschwindigkeiten absurd. Abhilfe: „Standzeit bis Fahrtende“ deutlich über das Update-Intervall setzen (z. B. 900 bis 1200 s; dafür wird das Fahrtende später erkannt), und/oder eine Motor-/Fahr-Entität (`motor_entity`) als Bewegungssignal eintragen, z. B. einen abgeleiteten Bewegungssensor, der erst nach 10 bis 15 Minuten ohne Änderung auf „aus“ geht (siehe [Konfiguration](Configuration-DE), Schritt 7). Beispiel aus Issue #101.
+
+**Der Optionsdialog zeigt `home_includes_wallbox` statt einer Beschriftung.** Starte Home Assistant nach einem Update vollständig neu; der Übersetzungs-Cache behält sonst den Rohnamen (siehe [Hausverbrauch inklusive Auto](Configuration-DE#hausverbrauch-inklusive-auto-seit-09990)).
 
 **Ein Tag wurde versehentlich als Urlaub rückwirkend angewendet.** `urlaub_rueckgaengig` aufrufen (Entwicklerwerkzeuge → Aktionen, Fahrzeug wählen). Der Dienst stellt wieder her, was die letzte rückwirkende Anwendung (`urlaub_seit` oder Setzen von Kalendertagen in der Vergangenheit) entfernt oder markiert hat. Nur die letzte Anwendung lässt sich zurücknehmen (seit 0.99.87).
 

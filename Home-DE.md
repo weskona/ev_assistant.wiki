@@ -4,6 +4,8 @@
 
 Die vollständige Dokumentation für EV Assistant lebt hier. Die [README](https://github.com/weskona/ev_assistant/blob/main/README.de.md#readme) bleibt bewusst schlank — Funktionen, Installation, und ein kurzer Verweis auf diese Seiten. Am besten mit **Konfiguration** starten, wenn ihr die Integration zum ersten Mal einrichtet.
 
+**Status:** stabil seit 1.0.0 — Dienste, Sensor-IDs und -Attribute, Konfigurationsschlüssel und WebSocket-Befehle ändern sich nur mit der nächsten Hauptversion inkompatibel, siehe [FAQ / Fehlersuche](FAQ-Troubleshooting-DE#stabilitätszusage-seit-100).
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/wiki/weskona/ev_assistant/images/glow/uebersicht.png" alt="Übersicht des Glow-Panels" width="100%">
 </p>

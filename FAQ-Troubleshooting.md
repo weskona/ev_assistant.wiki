@@ -12,6 +12,17 @@ logger:
     custom_components.ev_assistant: debug
 ```
 
+## Stability promise (since 1.0.0)
+
+Version 1.0.0 is the first stable release (functionally the same as 0.99.94). Within 1.x only the next major version changes the following in a breaking way, and every such change is announced in the [CHANGELOG](https://github.com/weskona/ev_assistant/blob/main/custom_components/ev_assistant/CHANGELOG.md):
+
+- the **services** and their parameters (except the test helpers `simulate_event` and `simulate_trip`),
+- the **unique IDs and documented attributes** of the sensors and binary sensors,
+- the **config-flow and options keys**,
+- the **WebSocket commands** `ev_assistant/*` and the `api_version` of the panel configuration.
+
+What can still change: the numbers behind the automatic control (thresholds, estimates, recommendations), new sensors, attributes and services (additive), and the panel (the card of glow-dashboard). The full list is generated from the code: [docs/stable-interfaces.md](https://github.com/weskona/ev_assistant/blob/main/docs/stable-interfaces.md); the README section is "Status & Known Limitations".
+
 ## Setup & general
 
 **Every SoC increase gets detected as an external charge, even when charging at home.** The wallbox charge-power entity (see [Configuration](Configuration), step 3) is missing or not reporting correctly — without it, EV Assistant has no way to tell home charging from external charging.
@@ -25,6 +36,8 @@ logger:
 **Home-charging kWh/consumption (kWh/100km) suddenly looks absurdly high, or an `evcc_vehicle_match_fallback` repair issue appears.** The automatic matching between your configured make/model and evcc's own vehicle title failed (differently-formatted names, e.g. "ID.3" vs "iD3" — this specific case is fixed as of 0.99.5, but any other mismatch has the same effect), so home kWh silently fell back to evcc's site-wide lifetime charging statistic instead of this vehicle's own session history. Fix: set "evcc Fahrzeugname" in the options to the exact title evcc shows for this vehicle, then use `reset_lifetime_kpis` (see [Services](Services)) to re-baseline the now-corrected figure.
 
 **One trip is split into several short trips with absurd average speeds (cloud odometer).** If the odometer sensor only reports in bursts (e.g. Tronity, updates every 8 to 13 minutes), a trip is ended between two bursts because the "standstill-to-trip-end timeout" (`trip_idle_timeout_s`) is shorter than the update interval. The trip then breaks into partial trips, and since the duration is derived from the update times, their average speeds look absurd. Remedy: set the standstill-to-trip-end timeout clearly above the update interval (e.g. 900 to 1200 s; the end of a trip is then recognized later), and/or enter a motor/driving entity (`motor_entity`) as movement signal, e.g. a derived movement sensor that only goes to "off" after 10 to 15 minutes without a change (see [Configuration](Configuration), step 7). Example from issue #101.
+
+**The options dialog shows `home_includes_wallbox` instead of a label.** After an update restart Home Assistant completely; the translation cache otherwise keeps the raw name (see [Home consumption including the car](Configuration#home-consumption-including-the-car-since-09990)).
 
 **A day was applied as vacation retroactively by mistake.** Call `urlaub_rueckgaengig` (Developer tools → Actions, choose the vehicle). It puts back what the last backdated application (`urlaub_seit` or setting calendar days in the past) removed or marked. Only the last application can be taken back (since 0.99.87).
 
